@@ -1,5 +1,10 @@
 import type {
+	AnimationInfo,
+	AnimationJoint,
+	AnimationProp,
+	AnimationPropType,
 	Equipment,
+	ExerciseAnimation,
 	ExerciseCategory,
 	MeasureField,
 	MovementPattern,
@@ -182,3 +187,114 @@ export const SET_VALUE_FIELDS = [
 	"distanceM",
 	...TARGET_KEYS,
 ] as const;
+
+/** The format name an animation file declares. */
+export const ANIMATION_FORMAT = "workout-tracker-animations";
+
+/** The version of the animation file format this app reads. */
+export const ANIMATION_FORMAT_VERSION = 1;
+
+/** The joints of an animation, in the order each frame lists them. */
+export const ANIMATION_JOINTS = [
+	"nose",
+	"lShoulder",
+	"rShoulder",
+	"lElbow",
+	"rElbow",
+	"lWrist",
+	"rWrist",
+	"lHip",
+	"rHip",
+	"lKnee",
+	"rKnee",
+	"lAnkle",
+	"rAnkle",
+	"lToe",
+	"rToe",
+] as const satisfies readonly AnimationJoint[];
+
+/** Every prop an animation can draw. */
+export const ANIMATION_PROP_TYPES = [
+	"bar",
+	"bench",
+	"block",
+	"cable",
+	"dumbbell",
+	"dumbbells",
+	"kettlebell",
+	"pad",
+	"plate",
+	"post",
+	"roller",
+	"rope",
+	"stick",
+	"wall",
+] as const satisfies readonly AnimationPropType[];
+
+/** The props that are part of the surroundings and are placed by a rect. */
+export const ANIMATION_ENVIRONMENT_PROPS = [
+	"bench",
+	"wall",
+	"pad",
+	"post",
+] as const satisfies readonly AnimationPropType[];
+
+/** What an animation file may hold; the file is untrusted. */
+export const ANIMATION_LIMITS = {
+	/** Checked by the caller before the file is read into memory. */
+	maxFileBytes: 2 * 1024 * 1024,
+	maxAnimations: 200,
+	minFrames: 2,
+	maxFrames: 120,
+	maxNameLength: 100,
+	minDurationMs: 100,
+	maxDurationMs: 60_000,
+} as const;
+
+/** The fields of a stored animation (what the drawing needs). */
+export const ANIMATION_RENDER_KEYS = [
+	"durationMs",
+	"box",
+	"ground",
+	"joints",
+	"farSide",
+	"frames",
+	"props",
+	"layers",
+] as const satisfies readonly (keyof ExerciseAnimation)[];
+
+export const ANIMATION_PROP_KEYS = [
+	"type",
+	"anchor",
+	"hand",
+	"bellUp",
+	"at",
+	"side",
+	"rect",
+] as const satisfies readonly (keyof AnimationProp)[];
+
+/** The fields of an entry in an animation file. method, adjust and polish are accepted and dropped. */
+export const ANIMATION_ENTRY_KEYS = [
+	"exercise",
+	...ANIMATION_RENDER_KEYS,
+	"method",
+	"adjust",
+	"polish",
+	"info",
+] as const;
+
+export const ANIMATION_FILE_KEYS = [
+	"format",
+	"formatVersion",
+	"animations",
+] as const;
+
+export const ANIMATION_INFO_KEYS = [
+	"instructions",
+	"instructionsUrl",
+	"primaryMuscles",
+	"secondaryMuscles",
+	"movementPattern",
+	"category",
+	"equipment",
+] as const satisfies readonly (keyof AnimationInfo)[];
