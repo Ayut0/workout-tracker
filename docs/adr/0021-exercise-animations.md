@@ -9,7 +9,8 @@ The lifter wants to see how an exercise moves while logging it: a small
 looping stick figure, drawn from pose data made outside the app (a tool turns
 the lifter's own screen recordings into keyframes). The feature lands in five
 PRs: the file format and its checks (#109), this record's storage and backup
-change (#110), the drawing logic, the import, and the screen. This record
+change (#110), the drawing logic (#111), the import in Settings (#112), and
+the library view (#113). This record
 covers what they all rely on: where the data lives, what is stored, how the
 import treats the library, and how a backup carries it. It touches an IndexedDB
 schema version and the backup format, so it is an Escalation area (AGENTS.md).

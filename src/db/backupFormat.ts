@@ -1,4 +1,4 @@
-import { checkAnimation } from "./animationFormat";
+import { readStoredAnimation } from "./animationFormat";
 import {
 	BACKUP_FORMAT,
 	BACKUP_FORMAT_VERSION,
@@ -461,54 +461,19 @@ function readAnimations(data: RawData): ExerciseAnimation[] | string {
 	for (const [i, row] of rows.entries()) {
 		const where = `${label} record ${i + 1}`;
 		if (!isObject(row)) return `${where}: must be an object.`;
-		const idProblem = checkId(row.exerciseId);
-		if (idProblem !== undefined) return `${where}: exerciseId ${idProblem}.`;
-		const [problem] = checkAnimation(row, "");
-		if (problem !== undefined) return `${where}: ${problem}`;
-		if (!isStoredAnimation(row)) return `${where}: is not an animation.`;
-		if (ids.has(row.exerciseId)) {
-			return `${where}: exerciseId "${row.exerciseId}" appears twice.`;
+		const { exerciseId } = row;
+		if (typeof exerciseId !== "string" || exerciseId === "") {
+			return `${where}: exerciseId must be an id.`;
 		}
-		ids.add(row.exerciseId);
-		read.push(pickAnimationFields(row));
+		const { problems, animation } = readStoredAnimation(row, "");
+		if (!animation) return `${where}: ${problems[0]}`;
+		if (ids.has(exerciseId)) {
+			return `${where}: exerciseId "${exerciseId}" appears twice.`;
+		}
+		ids.add(exerciseId);
+		read.push({ exerciseId, ...animation });
 	}
 	return read;
-}
-
-/** Whether a record that passed checkAnimation and has an id is an animation. */
-function isStoredAnimation(
-	value: Record<string, unknown>,
-): value is Record<string, unknown> & ExerciseAnimation {
-	return (
-		checkId(value.exerciseId) === undefined &&
-		checkAnimation(value, "").length === 0
-	);
-}
-
-/** The stored fields only, so a stray field in a file is not restored. */
-function pickAnimationFields(animation: ExerciseAnimation): ExerciseAnimation {
-	const {
-		exerciseId,
-		durationMs,
-		box,
-		ground,
-		joints,
-		farSide,
-		frames,
-		props,
-	} = animation;
-	const picked: ExerciseAnimation = {
-		exerciseId,
-		durationMs,
-		box,
-		ground,
-		joints,
-		farSide,
-		frames,
-		props,
-	};
-	if (animation.layers) picked.layers = animation.layers;
-	return picked;
 }
 
 /** Checks the records of every store; the first problem found wins. */
