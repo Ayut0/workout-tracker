@@ -4,11 +4,13 @@ import { ExerciseInstructionsForm } from "../components/ExerciseInstructionsForm
 import { ExerciseList } from "../components/ExerciseList";
 import { ExerciseMeasureField } from "../components/ExerciseMeasureField";
 import { ExerciseNameForm } from "../components/ExerciseNameForm";
+import { ExercisePictogram } from "../components/ExercisePictogram";
 import { ExerciseRestField } from "../components/ExerciseRestField";
 import type { ExerciseNameResult } from "../db";
 import { DEFAULT_SET_MEASURE } from "../db/constants";
 import type { Exercise, SetMeasure } from "../db/types";
 import { resolveMeasure } from "../db/workoutLog";
+import { useExerciseAnimation } from "../hooks/useExerciseAnimation";
 import {
 	exerciseLibraryActions,
 	useArchivedExercises,
@@ -16,6 +18,15 @@ import {
 } from "../hooks/useLibraryExercises";
 import { useSettings } from "../hooks/useSettings";
 import { describeExerciseNameError } from "../lib/exerciseLibrary";
+
+/** The exercise's pictogram, when an animation was imported for it. */
+function ExerciseAnimationView({ exercise }: { exercise: Exercise }) {
+	const animation = useExerciseAnimation(exercise.id);
+	if (!animation) return null;
+	return (
+		<ExercisePictogram animation={animation} exerciseName={exercise.name} />
+	);
+}
 
 function buildExerciseNameMessage(result: ExerciseNameResult): string | null {
 	return result.ok ? null : describeExerciseNameError(result);
@@ -133,6 +144,7 @@ export function Exercises() {
 						}
 						renderExpanded={(exercise) => (
 							<div className="exercise-edit">
+								<ExerciseAnimationView exercise={exercise} />
 								<ExerciseNameForm
 									key={exercise.id}
 									label="Rename"
