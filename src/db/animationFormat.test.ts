@@ -151,6 +151,9 @@ describe("parseAnimationFile", () => {
 		const joints = ANIMATION_JOINTS.slice(0, 14);
 		const errors = getEntryErrors({ joints });
 		expect(errors[0]).toMatch(/^animations\[0\]\.joints: .*"rToe"/);
+		// The frames still hold 15 joints' worth of numbers, which is right:
+		// a broken joints list must not add a wrong frame-width error.
+		expect(errors).toHaveLength(1);
 	});
 
 	it("rejects a repeated joint", () => {

@@ -174,7 +174,7 @@ function readFrames(
 	problems: string[],
 	path: string,
 	value: unknown,
-	width: number | undefined,
+	width: number,
 ): number[][] | undefined {
 	if (!Array.isArray(value)) {
 		addProblem(problems, path, "must be a list.");
@@ -198,7 +198,7 @@ function readFrames(
 			addProblem(problems, framePath, "must be a list of numbers.");
 			return;
 		}
-		if (width !== undefined && item.length !== width) {
+		if (item.length !== width) {
 			valid = false;
 			addProblem(
 				problems,
@@ -358,12 +358,13 @@ function readAnimation(
 		"l",
 		"r",
 	]);
-	const width = Array.isArray(raw.joints) ? raw.joints.length * 2 : undefined;
+	// A valid joints list always holds every joint once, so the width comes
+	// from the vocabulary: a broken joints list must not change it.
 	const frames = readFrames(
 		problems,
 		joinPath(path, "frames"),
 		raw.frames,
-		width,
+		ANIMATION_JOINTS.length * 2,
 	);
 
 	const propsPath = joinPath(path, "props");
