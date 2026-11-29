@@ -106,7 +106,7 @@ export function getPose(
 	const p1 = frames[i] ?? [];
 	const p2 = frames[(i + 1) % n] ?? [];
 	const p3 = frames[(i + 2) % n] ?? [];
-	const curve = (m: number) => {
+	const interpolate = (m: number) => {
 		const a = p0[m] ?? 0;
 		const b = p1[m] ?? 0;
 		const c = p2[m] ?? 0;
@@ -122,7 +122,7 @@ export function getPose(
 	return (joint) => {
 		const k = animation.joints.indexOf(joint);
 		if (k < 0) return [0, 0];
-		return [curve(2 * k) * VB, curve(2 * k + 1) * VB];
+		return [interpolate(2 * k) * VB, interpolate(2 * k + 1) * VB];
 	};
 }
 
