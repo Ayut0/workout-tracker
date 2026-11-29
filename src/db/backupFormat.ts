@@ -1,3 +1,4 @@
+import { readStoredAnimation } from "./animationFormat";
 import {
 	BACKUP_FORMAT,
 	BACKUP_FORMAT_VERSION,
@@ -24,6 +25,7 @@ import {
 import {
 	type BodyEntry,
 	type Exercise,
+	type ExerciseAnimation,
 	MAX_PLANNED_REPS,
 	MAX_PLANNED_RIR,
 	type ProgramLink,
@@ -81,6 +83,8 @@ const MIGRATIONS: Partial<Record<number, Migration>> = {
 	}),
 	// Version 3 added the body log (ADR-0015); older backups have none.
 	2: (data) => ({ ...data, bodyEntries: [] }),
+	// Version 4 added exercise animations (ADR-0021); older backups have none.
+	3: (data) => ({ ...data, exerciseAnimations: [] }),
 };
 
 const STORE_LABELS: Record<BackupStore, string> = {
@@ -91,6 +95,7 @@ const STORE_LABELS: Record<BackupStore, string> = {
 	templates: "Template",
 	settings: "Settings",
 	bodyEntries: "Body log entry",
+	exerciseAnimations: "Exercise animation",
 };
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -441,6 +446,36 @@ function tidyExerciseInstructions(exercise: Exercise): Exercise {
 	return copy;
 }
 
+/**
+ * Reads the animations (ADR-0021): each must pass the validator the animation
+ * file shares, and is keyed by an exerciseId, once. Only the stored fields are
+ * kept. The first problem is reported, like the other stores.
+ */
+function readAnimations(data: RawData): ExerciseAnimation[] | string {
+	const store = "exerciseAnimations";
+	const rows = data[store];
+	const label = STORE_LABELS[store];
+	if (!Array.isArray(rows)) return `The backup has no list of "${store}".`;
+	const read: ExerciseAnimation[] = [];
+	const ids = new Set<string>();
+	for (const [i, row] of rows.entries()) {
+		const where = `${label} record ${i + 1}`;
+		if (!isObject(row)) return `${where}: must be an object.`;
+		const { exerciseId } = row;
+		if (typeof exerciseId !== "string" || exerciseId === "") {
+			return `${where}: exerciseId must be an id.`;
+		}
+		const { problems, animation } = readStoredAnimation(row, "");
+		if (!animation) return `${where}: ${problems[0]}`;
+		if (ids.has(exerciseId)) {
+			return `${where}: exerciseId "${exerciseId}" appears twice.`;
+		}
+		ids.add(exerciseId);
+		read.push({ exerciseId, ...animation });
+	}
+	return read;
+}
+
 /** Checks the records of every store; the first problem found wins. */
 function readData(data: RawData): BackupData | string {
 	const exercises = readRows(data, "exercises", EXERCISE);
@@ -457,6 +492,8 @@ function readData(data: RawData): BackupData | string {
 	if (typeof settings === "string") return settings;
 	const bodyEntries = readRows(data, "bodyEntries", BODY_ENTRY);
 	if (typeof bodyEntries === "string") return bodyEntries;
+	const exerciseAnimations = readAnimations(data);
+	if (typeof exerciseAnimations === "string") return exerciseAnimations;
 
 	// Only `true` is stored (ADR-0012): `warmup: false` from a hand-edited or
 	// foreign backup restores as a working set.
@@ -496,6 +533,13 @@ function readData(data: RawData): BackupData | string {
 		}
 		days.add(entry.date);
 	}
+	// An animation belongs to an exercise in the same backup (ADR-0021).
+	const exerciseIds = new Set(exercises.map((exercise) => exercise.id));
+	for (const [i, animation] of exerciseAnimations.entries()) {
+		if (!exerciseIds.has(animation.exerciseId)) {
+			return `${STORE_LABELS.exerciseAnimations} record ${i + 1}: exerciseId "${animation.exerciseId}" is not an exercise in this backup.`;
+		}
+	}
 	return {
 		exercises: exercises.map(tidyExerciseInstructions),
 		workouts,
@@ -507,6 +551,7 @@ function readData(data: RawData): BackupData | string {
 		})),
 		settings,
 		bodyEntries,
+		exerciseAnimations,
 	};
 }
 

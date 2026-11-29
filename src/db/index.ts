@@ -3,6 +3,7 @@ import { DEFAULT_SET_MEASURE, MUSCLE_GROUPS } from "./constants";
 import {
 	type BodyEntry,
 	type Exercise,
+	type ExerciseAnimation,
 	type ExerciseAttributes,
 	type ExerciseInstructions,
 	type MuscleGroup,
@@ -35,6 +36,7 @@ export class WorkoutDB extends Dexie {
 	templates!: EntityTable<Template, "id">;
 	settings!: EntityTable<SettingsRecord, "id">;
 	bodyEntries!: EntityTable<BodyEntry, "id">;
+	exerciseAnimations!: EntityTable<ExerciseAnimation, "exerciseId">;
 
 	constructor(name = DB_NAME) {
 		super(name);
@@ -59,6 +61,12 @@ export class WorkoutDB extends Dexie {
 		// `&date`: one entry per local day.
 		this.version(3).stores({
 			bodyEntries: "id, &date",
+		});
+		// Exercise pictogram animations (ADR-0021). Only adds a store, so it needs
+		// no upgrade step; Dexie keeps the version-3 stores and their records as
+		// they are. Keyed by exerciseId: one animation per exercise, no indexes.
+		this.version(4).stores({
+			exerciseAnimations: "exerciseId",
 		});
 	}
 }
@@ -220,7 +228,8 @@ export async function listExercisesWithHistory(
 
 /**
  * Removes an exercise from the library. One that a workout or template refers
- * to is archived (kept, hidden) so history still resolves; any other is deleted.
+ * to is archived (kept, hidden) so history still resolves, with its animation;
+ * any other is deleted, and its animation with it (ADR-0021).
  */
 export async function removeExercise(
 	id: string,
@@ -229,7 +238,12 @@ export async function removeExercise(
 ): Promise<"deleted" | "archived"> {
 	return database.transaction(
 		"rw",
-		[database.exercises, database.workoutExercises, database.templates],
+		[
+			database.exercises,
+			database.workoutExercises,
+			database.templates,
+			database.exerciseAnimations,
+		],
 		async () => {
 			const inWorkout =
 				(await database.workoutExercises
@@ -245,6 +259,7 @@ export async function removeExercise(
 				return "archived";
 			}
 			await database.exercises.delete(id);
+			await database.exerciseAnimations.delete(id);
 			return "deleted";
 		},
 	);
@@ -493,4 +508,12 @@ async function attachSets(
 			.filter((set) => set.workoutExerciseId === workoutExercise.id)
 			.sort((a, b) => a.order - b.order),
 	}));
+}
+
+/** An exercise's pictogram animation (ADR-0021), or undefined when it has none. */
+export async function findExerciseAnimation(
+	exerciseId: string,
+	database: WorkoutDB = db,
+): Promise<ExerciseAnimation | undefined> {
+	return database.exerciseAnimations.get(exerciseId);
 }

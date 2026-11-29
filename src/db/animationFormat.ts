@@ -415,14 +415,25 @@ function readAnimation(
 }
 
 /**
- * The problems with one animation in its stored shape: its render fields,
- * without `exercise` and `info`. Empty when it can be drawn. Shared with the
+ * Reads one animation in its stored shape: its render fields, without
+ * `exercise` and `info`. `animation` holds only the stored fields (stray ones
+ * are dropped) and is missing when `problems` is not empty. Shared with the
  * backup check, whose records also carry an exerciseId.
  */
-export function checkAnimation(value: unknown, path: string): string[] {
+export function readStoredAnimation(
+	value: unknown,
+	path: string,
+): { problems: string[]; animation?: RenderData } {
 	const problems: string[] = [];
-	readAnimation(problems, path, value);
-	return problems;
+	const animation = readAnimation(problems, path, value);
+	return problems.length === 0 && animation
+		? { problems, animation }
+		: { problems };
+}
+
+/** The problems with one animation in its stored shape; empty when it can be drawn. */
+export function checkAnimation(value: unknown, path: string): string[] {
+	return readStoredAnimation(value, path).problems;
 }
 
 /** A list of muscles with no repeats, none of them in `other`. */

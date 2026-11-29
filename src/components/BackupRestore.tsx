@@ -18,6 +18,7 @@ const STORE_LABELS: Record<BackupStore, string> = {
 	templates: "Templates",
 	settings: "Settings",
 	bodyEntries: "Body log entries",
+	exerciseAnimations: "Exercise animations",
 };
 
 function formatDate(epochMs: number): string {
