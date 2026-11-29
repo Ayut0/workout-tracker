@@ -1,12 +1,15 @@
-import { MUSCLE_GROUPS } from "./constants";
-import { db, normalizeExerciseName, type WorkoutDB } from "./index";
+import {
+	db,
+	normalizeExerciseName,
+	orderMuscles,
+	type WorkoutDB,
+} from "./index";
 import type {
 	AnimationEntry,
 	AnimationImportPlan,
 	AnimationImportResult,
 	AnimationInfo,
 	Exercise,
-	MuscleGroup,
 } from "./types";
 
 /**
@@ -16,16 +19,6 @@ import type {
  * deletes an exercise. Two steps like the program import: a plan the preview
  * shows, then one transaction that plans again and writes.
  */
-
-/** The muscles of `chosen` in vocabulary order, without those in `exclude`. */
-function orderMuscles(
-	chosen: readonly MuscleGroup[] | undefined,
-	exclude: readonly MuscleGroup[] = [],
-): MuscleGroup[] {
-	return MUSCLE_GROUPS.filter(
-		(muscle) => chosen?.includes(muscle) && !exclude.includes(muscle),
-	);
-}
 
 /**
  * The info fields `info` fills on `exercise`: those empty there and given

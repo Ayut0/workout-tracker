@@ -323,7 +323,7 @@ export async function setExerciseInstructions(
 }
 
 /** The chosen muscles, once each and in vocabulary order, minus `exclude`. */
-function orderMuscles(
+export function orderMuscles(
 	chosen: readonly MuscleGroup[] | undefined,
 	exclude: readonly MuscleGroup[] = [],
 ): MuscleGroup[] {

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import sample from "../../fixtures/animation-sample.json?raw";
-import { checkAnimation, parseAnimationFile } from "./animationFormat";
+import {
+	checkAnimation,
+	findAnimationFileSizeProblem,
+	parseAnimationFile,
+} from "./animationFormat";
 import {
 	ANIMATION_FORMAT,
 	ANIMATION_FORMAT_VERSION,
@@ -442,5 +446,13 @@ describe("checkAnimation", () => {
 		expect(checkAnimation(stored, "animations[2]")[0]).toMatch(
 			/^animations\[2\]\.farSide: /,
 		);
+	});
+});
+
+describe("findAnimationFileSizeProblem", () => {
+	it("accepts a file at the limit and names the limit above it", () => {
+		const limit = ANIMATION_LIMITS.maxFileBytes;
+		expect(findAnimationFileSizeProblem(limit)).toBeUndefined();
+		expect(findAnimationFileSizeProblem(limit + 1)).toContain("2 MB");
 	});
 });

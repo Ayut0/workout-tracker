@@ -33,4 +33,21 @@ describe("describeAnimationPlan", () => {
 			"Not in your library (skipped): Zercher Squat",
 		);
 	});
+
+	it("leaves out the replaced part when none is replaced", () => {
+		const lines = describeAnimationPlan({
+			matched: [
+				{
+					exerciseId: "a",
+					exerciseName: "Squat",
+					archived: false,
+					replacesAnimation: false,
+					filledFields: [],
+				},
+			],
+			unmatched: [],
+		});
+		expect(lines.summary).toBe("1 exercise matched");
+		expect(lines.unmatched).toBeUndefined();
+	});
 });

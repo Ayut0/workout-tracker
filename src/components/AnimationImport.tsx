@@ -24,7 +24,11 @@ function listGainedFields(fields: readonly (keyof AnimationInfo)[]): string[] {
 /** The preview's wording for a plan. */
 export function describeAnimationPlan(plan: AnimationImportPlan) {
 	const replaced = plan.matched.filter((m) => m.replacesAnimation).length;
-	const summary = `${formatCount(plan.matched.length, "exercise", "exercises")} matched (${formatCount(replaced, "already has an animation", "already have an animation")}, which is replaced)`;
+	const matchedText = `${formatCount(plan.matched.length, "exercise", "exercises")} matched`;
+	const summary =
+		replaced === 0
+			? matchedText
+			: `${matchedText} (${formatCount(replaced, "already has an animation", "already have an animation")}, which is replaced)`;
 	return {
 		summary,
 		matched: plan.matched.map((match) => {

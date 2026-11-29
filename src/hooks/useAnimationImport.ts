@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { parseAnimationFile } from "../db/animationFormat";
+import {
+	findAnimationFileSizeProblem,
+	parseAnimationFile,
+} from "../db/animationFormat";
 import { importAnimations, planAnimationImport } from "../db/animationImport";
-import { ANIMATION_LIMITS } from "../db/constants";
 import type {
 	AnimationEntry,
 	AnimationImportPlan,
@@ -21,13 +23,6 @@ export type AnimationImportState =
 
 function describeError(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
-}
-
-/** The problem with a file of `bytes` size, if it is over the limit. */
-function findFileSizeProblem(bytes: number): string | undefined {
-	if (bytes <= ANIMATION_LIMITS.maxFileBytes) return undefined;
-	const megabytes = ANIMATION_LIMITS.maxFileBytes / (1024 * 1024);
-	return `The file is larger than ${megabytes} MB, the most an animation file may be.`;
 }
 
 /**
@@ -53,7 +48,7 @@ export function useAnimationImport() {
 		chooseFile: (file: File) =>
 			run("Reading the animations…", async () => {
 				// Before the file is read into memory.
-				const tooLarge = findFileSizeProblem(file.size);
+				const tooLarge = findAnimationFileSizeProblem(file.size);
 				if (tooLarge) {
 					setState({ step: "invalid", errors: [tooLarge] });
 					return;

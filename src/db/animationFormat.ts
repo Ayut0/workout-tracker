@@ -665,3 +665,12 @@ export function parseAnimationFile(text: string): AnimationParseResult {
 	if (problems.length > 0) return { ok: false, errors: capProblems(problems) };
 	return { ok: true, entries };
 }
+
+/** The problem with a file of `bytes` size, if it is over the limit. */
+export function findAnimationFileSizeProblem(
+	bytes: number,
+): string | undefined {
+	if (bytes <= ANIMATION_LIMITS.maxFileBytes) return undefined;
+	const megabytes = ANIMATION_LIMITS.maxFileBytes / (1024 * 1024);
+	return `The file is larger than ${megabytes} MB, the most an animation file may be.`;
+}

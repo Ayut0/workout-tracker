@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import sample from "../../fixtures/animation-sample.json?raw";
 import { parseAnimationFile } from "./animationFormat";
 import { importAnimations, planAnimationImport } from "./animationImport";
-import { WorkoutDB } from "./index";
+import { normalizeExerciseName, WorkoutDB } from "./index";
 import type { AnimationEntry, AnimationInfo, Exercise } from "./types";
 
 let database: WorkoutDB;
@@ -34,7 +34,7 @@ function buildEntry(exercise: string, info?: AnimationInfo): AnimationEntry {
 async function addExercise(fields: Partial<Exercise> & { name: string }) {
 	const exercise: Exercise = {
 		id: crypto.randomUUID(),
-		nameKey: fields.name.toLowerCase().replace(/\s+/g, " "),
+		nameKey: normalizeExerciseName(fields.name),
 		...fields,
 	};
 	await database.exercises.add(exercise);
@@ -179,6 +179,18 @@ describe("importAnimations", () => {
 		expect(plan.matched[0]?.filledFields).toEqual(["secondaryMuscles"]);
 		await importAnimations(entries, database);
 		expect((await readExercise(squat.id)).secondaryMuscles).toEqual(["glutes"]);
+	});
+
+	it("leaves secondary muscles that are set alone when the file gives some", async () => {
+		const squat = await addExercise({
+			name: "Squat",
+			secondaryMuscles: ["calves"],
+		});
+		const entries = [buildEntry("Squat", { secondaryMuscles: ["glutes"] })];
+		const plan = await planAnimationImport(entries, database);
+		expect(plan.matched[0]?.filledFields).toEqual([]);
+		await importAnimations(entries, database);
+		expect((await readExercise(squat.id)).secondaryMuscles).toEqual(["calves"]);
 	});
 
 	it("stores no secondary field when none is left after the overlap", async () => {
