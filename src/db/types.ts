@@ -499,3 +499,26 @@ export interface AnimationEntry {
 export type AnimationParseResult =
 	| { ok: true; entries: AnimationEntry[] }
 	| { ok: false; errors: string[] };
+
+/** One exercise an animation import would match. */
+export interface AnimationImportMatch {
+	exerciseId: string;
+	exerciseName: string;
+	archived: boolean;
+	replacesAnimation: boolean;
+	/** The info fields that are empty on the exercise and the file fills. */
+	filledFields: (keyof AnimationInfo)[];
+}
+
+/** What importing an animation file would do. */
+export interface AnimationImportPlan {
+	matched: AnimationImportMatch[];
+	/** File names that match no exercise, in file order. */
+	unmatched: string[];
+}
+
+export interface AnimationImportResult {
+	animationsSaved: number;
+	exercisesUpdated: number;
+	unmatched: string[];
+}

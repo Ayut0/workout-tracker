@@ -37,17 +37,23 @@ schema version and the backup format, so it is an Escalation area (AGENTS.md).
   not here. `method`, `adjust` and `polish` record how the generating tool
   made the data; they are dropped, and can be added later without a data
   loss for the fields above.
-- **Import rules** (the import itself is a later PR; recorded here because it
-  decides what a restore must be able to hold):
+- **Import rules** (the import lands in #112; they also decide what a restore
+  must be able to hold):
   - Each file entry is matched to an exercise by `normalizeExerciseName`
     (case and spacing ignored), **archived exercises included**, as in
     ADR-0019.
   - A match **replaces** that exercise's animation.
   - The exercise's info fields are filled **only where empty, field by
     field**: the lifter's own text, link, muscles or attributes are never
-    overwritten. `primaryMuscles` and `secondaryMuscles` are separate fields;
-    a muscle that ends up in both is dropped from the secondary list
-    (ADR-0016).
+    overwritten. `primaryMuscles` and `secondaryMuscles` are separate fields,
+    each judged on its own: a field that is already set is never touched.
+    When `primaryMuscles` is filled while `secondaryMuscles` is already set,
+    the muscles already in that secondary are left out of the filled primary;
+    if nothing is left, primary stays unset and is not reported as filled.
+    When `secondaryMuscles` is filled, the muscles in primary (already set,
+    or just filled) are left out. Muscles keep vocabulary order, and an empty
+    list is stored as no field. ADR-0016 keeps a muscle in only one of the two
+    lists, and the lifter's own data wins.
   - A name that matches no exercise is **skipped and listed**, never
     created: a created exercise would get the default measure, which may be
     wrong (ADR-0012), and the lifter would not see it was a guess.
@@ -56,7 +62,8 @@ schema version and the backup format, so it is an Escalation area (AGENTS.md).
 - **Backups (extends ADR-0011):**
   - `exerciseAnimations` is a backed-up store, so a restore returns
     everything. `BACKUP_SCHEMA_VERSION` becomes 4, and migration `3 → 4`
-    adds an empty `exerciseAnimations`, so older files restore unchanged.
+    adds an empty `exerciseAnimations`, so older files still restore, with no
+    animations (see Consequences).
   - A restore accepts what the app can store: each record passes
     `checkAnimation`, the same validator the animation file uses, and has a
     non-empty `exerciseId`. It also must name an exercise in the same backup
@@ -72,6 +79,9 @@ schema version and the backup format, so it is an Escalation area (AGENTS.md).
 - A backup grows by about 8 KB per animated exercise (roughly 100 KB for 14).
 - Deleting an exercise loses its animation; the lifter imports the file again
   to get it back. Archiving does not.
+- Restoring a backup made before schema 4, or any backup with no animations,
+  replaces the stored animations with none (ADR-0011 replaces everything).
+  Import the animation file again after such a restore.
 - A backup file whose `exerciseAnimations` is missing at schema 4, or that
   holds an animation for an exercise not in it, is rejected rather than
   partly restored.
