@@ -5,6 +5,7 @@ import {
 	createExercise,
 	DEFAULT_SETTINGS,
 	findActiveWorkout,
+	findExerciseAnimation,
 	findLatestPendingTimer,
 	findSettings,
 	findWorkoutDetail,
@@ -24,7 +25,7 @@ import {
 	setExerciseRestSeconds,
 	WorkoutDB,
 } from "./index";
-import type { Exercise, RestTimer } from "./types";
+import type { Exercise, ExerciseAnimation, RestTimer } from "./types";
 import { TIMER_STATUS } from "./types";
 
 let database: WorkoutDB;
@@ -95,7 +96,7 @@ describe("schema upgrade", () => {
 		const upgraded = new WorkoutDB(name);
 		await upgraded.open();
 		try {
-			expect(upgraded.verno).toBe(3);
+			expect(upgraded.verno).toBe(4);
 			expect(await upgraded.restTimers.toArray()).toEqual([timer]);
 			expect(await upgraded.exercises.count()).toBe(0);
 			expect(await upgraded.bodyEntries.count()).toBe(0);
@@ -104,7 +105,7 @@ describe("schema upgrade", () => {
 		}
 	});
 
-	it("keeps every version-2 record when the database upgrades to version 3", async () => {
+	it("keeps every version-2 record when the database upgrades to the latest version", async () => {
 		const name = `test-${crypto.randomUUID()}`;
 		// A phone that ran version 2: the version-1 and version-2 schemas as
 		// shipped, written out here so a later edit to WorkoutDB cannot hide a
@@ -168,7 +169,7 @@ describe("schema upgrade", () => {
 		const upgraded = new WorkoutDB(name);
 		await upgraded.open();
 		try {
-			expect(upgraded.verno).toBe(3);
+			expect(upgraded.verno).toBe(4);
 			for (const [store, rows] of Object.entries(records)) {
 				expect(await upgraded.table(store).toArray()).toEqual(rows);
 			}
@@ -192,7 +193,79 @@ describe("schema upgrade", () => {
 			await upgraded.delete();
 		}
 	});
+
+	it("keeps every version-3 record when the database upgrades to version 4", async () => {
+		const name = `test-${crypto.randomUUID()}`;
+		// A phone that ran version 3: the schemas as shipped, written out here.
+		const v3 = new Dexie(name);
+		v3.version(1).stores({ restTimers: "id, scheduledAt, status" });
+		v3.version(2).stores({
+			exercises: "id, &nameKey",
+			workouts: "id, startedAt",
+			workoutExercises: "id, workoutId, exerciseId",
+			sets: "id, workoutExerciseId",
+			templates: "id",
+			settings: "id",
+		});
+		v3.version(3).stores({ bodyEntries: "id, &date" });
+		const records = {
+			exercises: [{ id: "e1", name: "Squat", nameKey: "squat" }],
+			bodyEntries: [{ id: "b1", date: "2026-01-02", bodyWeightKg: 70 }],
+			settings: [{ id: "app", weightUnit: "lb", restSeconds: 120 }],
+		};
+		await v3.open();
+		for (const [store, rows] of Object.entries(records)) {
+			await v3.table(store).bulkAdd(rows);
+		}
+		v3.close();
+
+		const upgraded = new WorkoutDB(name);
+		await upgraded.open();
+		try {
+			expect(upgraded.verno).toBe(4);
+			for (const [store, rows] of Object.entries(records)) {
+				expect(await upgraded.table(store).toArray()).toEqual(rows);
+			}
+			expect(await upgraded.exerciseAnimations.count()).toBe(0);
+			await upgraded.exerciseAnimations.add(buildAnimation("e1"));
+			expect(await findExerciseAnimation("e1", upgraded)).toEqual(
+				buildAnimation("e1"),
+			);
+		} finally {
+			await upgraded.delete();
+		}
+	});
 });
+
+/** A small valid animation for an exercise; the store does not look inside. */
+function buildAnimation(exerciseId: string): ExerciseAnimation {
+	return {
+		exerciseId,
+		durationMs: 2000,
+		box: [0.8, 1],
+		ground: 0.9,
+		joints: [
+			"nose",
+			"lShoulder",
+			"rShoulder",
+			"lElbow",
+			"rElbow",
+			"lWrist",
+			"rWrist",
+			"lHip",
+			"rHip",
+			"lKnee",
+			"rKnee",
+			"lAnkle",
+			"rAnkle",
+			"lToe",
+			"rToe",
+		],
+		farSide: "r",
+		frames: [Array.from({ length: 30 }, () => 0.5)],
+		props: [],
+	};
+}
 
 function buildExercise(
 	id: string,
@@ -237,6 +310,39 @@ describe("exercises", () => {
 
 		expect(await removeExercise("e", 7, database)).toBe("deleted");
 		expect(await database.exercises.get("e")).toBeUndefined();
+	});
+
+	it("deletes the animation of a deleted exercise, and keeps others", async () => {
+		await database.exercises.bulkAdd([
+			buildExercise("e", "Squat"),
+			buildExercise("o", "Row"),
+		]);
+		await database.exerciseAnimations.bulkAdd([
+			buildAnimation("e"),
+			buildAnimation("o"),
+		]);
+
+		expect(await removeExercise("e", 7, database)).toBe("deleted");
+		expect(await findExerciseAnimation("e", database)).toBeUndefined();
+		expect(await findExerciseAnimation("o", database)).toEqual(
+			buildAnimation("o"),
+		);
+	});
+
+	it("keeps the animation of an archived exercise", async () => {
+		await database.exercises.add(buildExercise("e", "Squat"));
+		await database.workoutExercises.add({
+			id: "we",
+			workoutId: "w",
+			exerciseId: "e",
+			order: 0,
+		});
+		await database.exerciseAnimations.add(buildAnimation("e"));
+
+		expect(await removeExercise("e", 7, database)).toBe("archived");
+		expect(await findExerciseAnimation("e", database)).toEqual(
+			buildAnimation("e"),
+		);
 	});
 
 	it("archives an exercise a workout refers to", async () => {

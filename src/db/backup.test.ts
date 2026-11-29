@@ -14,7 +14,7 @@ import {
 import { parseBackup } from "./backupFormat";
 import { findSettings, SETTINGS_ID, saveSettings, WorkoutDB } from "./index";
 import { MAX_INSTRUCTIONS_LENGTH } from "./instructions";
-import { TIMER_STATUS } from "./types";
+import { type ExerciseAnimation, TIMER_STATUS } from "./types";
 
 let database: WorkoutDB;
 
@@ -169,6 +169,7 @@ function makeFile(changes: Record<string, unknown>): string {
 			templates: [],
 			settings: [],
 			bodyEntries: [],
+			exerciseAnimations: [],
 		},
 		...changes,
 	});
@@ -187,7 +188,7 @@ describe("backup format", () => {
 		expect(backup).toMatchObject({
 			format: "workout-tracker-backup",
 			formatVersion: 1,
-			schemaVersion: 3,
+			schemaVersion: 4,
 			exportedAt: T0 + 5,
 		});
 		expect(Object.keys(backup.data).sort()).toEqual([...BACKUP_STORES].sort());
@@ -281,6 +282,7 @@ describe("restore", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [{ id: "b", date: "2026-10-05", waistCm: 81 }],
+					exerciseAnimations: [],
 				},
 			}),
 		);
@@ -295,6 +297,7 @@ describe("restore", () => {
 			templates: 0,
 			settings: 0,
 			bodyEntries: 1,
+			exerciseAnimations: 0,
 		});
 		expect(preview.current).toEqual({
 			exercises: 2,
@@ -304,6 +307,7 @@ describe("restore", () => {
 			templates: 1,
 			settings: 1,
 			bodyEntries: 3,
+			exerciseAnimations: 0,
 		});
 		expect(preview.currentActive?.id).toBe("w-active");
 		expect(preview.incomingActive?.id).toBe("w");
@@ -341,6 +345,7 @@ describe("restoring blank notes (ADR-0014)", () => {
 					],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 		);
@@ -375,6 +380,7 @@ describe("instructions in a backup (ADR-0020)", () => {
 				templates: [],
 				settings: [],
 				bodyEntries: [],
+				exerciseAnimations: [],
 			},
 		});
 	}
@@ -470,6 +476,169 @@ describe("instructions in a backup (ADR-0020)", () => {
 	});
 });
 
+/** A valid stored animation for an exercise (the 15 joints, one frame). */
+function makeAnimation(
+	exerciseId: string,
+	changes: Record<string, unknown> = {},
+): ExerciseAnimation {
+	return {
+		exerciseId,
+		durationMs: 2000,
+		box: [0.8, 1],
+		ground: 0.9,
+		joints: [
+			"nose",
+			"lShoulder",
+			"rShoulder",
+			"lElbow",
+			"rElbow",
+			"lWrist",
+			"rWrist",
+			"lHip",
+			"rHip",
+			"lKnee",
+			"rKnee",
+			"lAnkle",
+			"rAnkle",
+			"lToe",
+			"rToe",
+		],
+		farSide: "r",
+		frames: [
+			Array.from({ length: 30 }, () => 0.5),
+			Array.from({ length: 30 }, () => 0.6),
+		],
+		props: [],
+		...changes,
+	};
+}
+
+function makeAnimationFile(animations: unknown[]): string {
+	return makeFile({
+		data: {
+			exercises: [{ id: "e1", name: "Squat", nameKey: "squat" }],
+			workouts: [],
+			workoutExercises: [],
+			sets: [],
+			templates: [],
+			settings: [],
+			bodyEntries: [],
+			exerciseAnimations: animations,
+		},
+	});
+}
+
+function getReason(text: string): string {
+	const parsed = parseBackup(text);
+	if (parsed.ok) throw new Error("expected the backup to be rejected");
+	return parsed.reason;
+}
+
+describe("exercise animations in a backup (ADR-0021)", () => {
+	it("round-trips an animation through export, parse and restore", async () => {
+		await database.exercises.add({
+			id: "e1",
+			name: "Squat",
+			nameKey: "squat",
+		});
+		const animation = makeAnimation("e1", { layers: "front" });
+		await database.exerciseAnimations.add(animation);
+		const exported = await exportBackup(T0, database);
+		expect(exported.data.exerciseAnimations).toEqual([animation]);
+
+		await wipe(database);
+		await restoreBackup(parseOrThrow(JSON.stringify(exported)), database);
+		expect(await database.exerciseAnimations.toArray()).toEqual([animation]);
+	});
+
+	it("restores with every other store, replacing the animations stored here", async () => {
+		await seedEveryStore(database);
+		await database.exerciseAnimations.add(makeAnimation("ex-bench"));
+		const exported = await exportBackup(T0, database);
+		await database.exerciseAnimations.clear();
+		await database.exerciseAnimations.add(makeAnimation("ex-squat"));
+
+		await restoreBackup(parseOrThrow(JSON.stringify(exported)), database);
+		expect(
+			(await database.exerciseAnimations.toArray()).map((a) => a.exerciseId),
+		).toEqual(["ex-bench"]);
+	});
+
+	it("keeps only the stored fields of a record", () => {
+		const backup = parseOrThrow(
+			makeAnimationFile([makeAnimation("e1", { method: "mediapipe" })]),
+		);
+		expect(backup.data.exerciseAnimations).toEqual([makeAnimation("e1")]);
+	});
+
+	it("rejects an invalid animation, naming the record and the field", () => {
+		expect(
+			getReason(makeAnimationFile([makeAnimation("e1", { durationMs: 5 })])),
+		).toMatch(/^Exercise animation record 1: durationMs/);
+	});
+
+	it("reports the record number of the first bad animation", () => {
+		expect(
+			getReason(
+				makeAnimationFile([
+					makeAnimation("e1"),
+					makeAnimation("e1", { farSide: "x" }),
+				]),
+			),
+		).toMatch(/^Exercise animation record 2: farSide/);
+	});
+
+	it("rejects an animation with no exerciseId", () => {
+		const { exerciseId: _id, ...noId } = makeAnimation("e1");
+		expect(getReason(makeAnimationFile([noId]))).toBe(
+			"Exercise animation record 1: exerciseId must be an id.",
+		);
+	});
+
+	it("rejects an animation for an exercise not in the backup", () => {
+		expect(getReason(makeAnimationFile([makeAnimation("nope")]))).toBe(
+			'Exercise animation record 1: exerciseId "nope" is not an exercise in this backup.',
+		);
+	});
+
+	it("rejects two animations for one exercise", () => {
+		expect(
+			getReason(makeAnimationFile([makeAnimation("e1"), makeAnimation("e1")])),
+		).toBe('Exercise animation record 2: exerciseId "e1" appears twice.');
+	});
+
+	it("rejects a backup without the animation list", () => {
+		const { exerciseAnimations: _list, ...rest } = JSON.parse(
+			makeAnimationFile([]),
+		).data;
+		expect(getReason(makeFile({ data: rest }))).toBe(
+			'The backup has no list of "exerciseAnimations".',
+		);
+	});
+
+	it("migrates a version-3 backup to an empty animation store", async () => {
+		await seedEveryStore(database);
+		await database.exerciseAnimations.add(makeAnimation("ex-bench"));
+		const current = await exportBackup(T0, database);
+		const { exerciseAnimations: _animations, ...v3Data } = current.data;
+		const parsed = parseBackup(
+			makeFile({ schemaVersion: 3, exportedAt: T0, data: v3Data }),
+		);
+
+		expect(parsed).toMatchObject({ ok: true, migratedFrom: 3 });
+		if (!parsed.ok) return;
+		expect(parsed.backup.schemaVersion).toBe(BACKUP_SCHEMA_VERSION);
+		expect(parsed.backup.data.exerciseAnimations).toEqual([]);
+
+		await restoreBackup(parsed.backup, database);
+		expect(await database.exerciseAnimations.count()).toBe(0);
+		expect((await exportBackup(T0, database)).data).toStrictEqual({
+			...v3Data,
+			exerciseAnimations: [],
+		});
+	});
+});
+
 describe("restoring an older schema version", () => {
 	it("migrates a version-1 backup, which held no training records", async () => {
 		await seedEveryStore(database);
@@ -520,6 +689,7 @@ describe("restoring an older schema version", () => {
 					],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 		);
@@ -569,7 +739,7 @@ describe("restoring an older schema version", () => {
 		const exercise = { id: "e", name: "Row", nameKey: "row", restSeconds: 90 };
 		const parsed = parseBackup(
 			makeFile({
-				schemaVersion: 3,
+				schemaVersion: 4,
 				data: {
 					exercises: [exercise],
 					workouts: [],
@@ -578,6 +748,7 @@ describe("restoring an older schema version", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 		);
@@ -636,6 +807,7 @@ function makeTemplateSetFile(set: Record<string, unknown>): string {
 			],
 			settings: [],
 			bodyEntries: [],
+			exerciseAnimations: [],
 		},
 	});
 }
@@ -651,6 +823,7 @@ function makeWorkoutSetFile(set: Record<string, unknown>): string {
 			templates: [],
 			settings: [],
 			bodyEntries: [],
+			exerciseAnimations: [],
 		},
 	});
 }
@@ -744,6 +917,7 @@ function makeWorkoutFile(changes: Record<string, unknown>): string {
 			templates: [],
 			settings: [],
 			bodyEntries: [],
+			exerciseAnimations: [],
 		},
 	});
 }
@@ -759,6 +933,7 @@ function makeTemplateFile(changes: Record<string, unknown>): string {
 			templates: [{ id: "t", name: "A", exercises: [], ...changes }],
 			settings: [],
 			bodyEntries: [],
+			exerciseAnimations: [],
 		},
 	});
 }
@@ -891,7 +1066,7 @@ describe("parseBackup rejects", () => {
 		[
 			"a newer schema version",
 			makeFile({ schemaVersion: BACKUP_SCHEMA_VERSION + 1 }),
-			/newer version of the app \(data version 4; this app reads up to 3\)/,
+			/newer version of the app \(data version 5; this app reads up to 4\)/,
 		],
 		[
 			"a newer file format",
@@ -991,6 +1166,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/Exercise record 1: primaryMuscles item 2 must be "chest" or /,
@@ -1013,6 +1189,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/Exercise record 1: secondaryMuscles must be a list/,
@@ -1035,6 +1212,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/Exercise record 1: primaryMuscles lists "lats" more than once/,
@@ -1057,6 +1235,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/Exercise record 1: secondaryMuscles lists "biceps" more than once/,
@@ -1080,6 +1259,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/Exercise record 1: "lats" is in both primaryMuscles and secondaryMuscles/,
@@ -1097,6 +1277,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/Exercise record 1: primaryMuscles must not be empty/,
@@ -1114,6 +1295,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/Exercise record 1: secondaryMuscles must not be empty/,
@@ -1131,6 +1313,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/Exercise record 1: movementPattern must be "squat" or /,
@@ -1148,6 +1331,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/Exercise record 1: category must be "strength" or /,
@@ -1165,6 +1349,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/Exercise record 1: equipment must be "barbell" or /,
@@ -1240,6 +1425,7 @@ describe("parseBackup rejects", () => {
 					],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/Template record 1: exercises item 1: notes must be text/,
@@ -1263,6 +1449,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/Workout exercise record 1: notes must be text/,
@@ -1309,6 +1496,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [{ id: "b", date: T0, bodyWeightKg: 70 }],
+					exerciseAnimations: [],
 				},
 			}),
 			/Body log entry record 1: date must be a day \(YYYY-MM-DD\)/,
@@ -1324,6 +1512,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [{ id: "b", date: "2026-10-01", waistCm: "80" }],
+					exerciseAnimations: [],
 				},
 			}),
 			/Body log entry record 1: waistCm must be a number/,
@@ -1339,6 +1528,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [{ id: "b", date: "2026-10-01" }],
+					exerciseAnimations: [],
 				},
 			}),
 			/Body log entry record 1: .*at least one measurement/,
@@ -1354,6 +1544,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [{ id: "b", date: "2026-10-01", bodyWeightKg: -5 }],
+					exerciseAnimations: [],
 				},
 			}),
 			/Body log entry record 1: bodyWeightKg must be/,
@@ -1371,6 +1562,7 @@ describe("parseBackup rejects", () => {
 					bodyEntries: [
 						{ id: "b", date: "2026-10-01", waistCm: 0, bodyWeightKg: 70 },
 					],
+					exerciseAnimations: [],
 				},
 			}),
 			/Body log entry record 1: waistCm must be/,
@@ -1386,6 +1578,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [{ id: "b", date: "2026-10-01", bodyWeightKg: 1001 }],
+					exerciseAnimations: [],
 				},
 			}),
 			/Body log entry record 1: bodyWeightKg must be/,
@@ -1401,6 +1594,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [{ id: "b", date: "2026-10-01", waistCm: 5000 }],
+					exerciseAnimations: [],
 				},
 			}),
 			/Body log entry record 1: waistCm must be/,
@@ -1419,6 +1613,7 @@ describe("parseBackup rejects", () => {
 						{ id: "a", date: "2026-10-01", bodyWeightKg: 70 },
 						{ id: "b", date: "2026-10-01", waistCm: 80 },
 					],
+					exerciseAnimations: [],
 				},
 			}),
 			/Two body log entries are for the same day \(2026-10-01\)/,
@@ -1451,6 +1646,7 @@ describe("parseBackup rejects", () => {
 					templates: [],
 					settings: [],
 					bodyEntries: [],
+					exerciseAnimations: [],
 				},
 			}),
 			/same name/,
