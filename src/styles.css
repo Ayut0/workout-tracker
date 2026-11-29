@@ -11,6 +11,11 @@
 	--font: system-ui, -apple-system, "Helvetica Neue", sans-serif;
 	--mono: ui-monospace, "SF Mono", Menlo, monospace;
 	--tabbar-height: 56px;
+	--pict-ink: #1d2430;
+	--pict-far: #9aa4b1;
+	--pict-env: #e3e6ea;
+	--pict-prop: #e0662b;
+	--pict-line: #9aa4b1;
 	color-scheme: light;
 }
 
@@ -25,6 +30,10 @@
 		--on-accent: #0f151b;
 		--good: #5cc595;
 		--bad: #f08a76;
+		--pict-ink: #eef1f5;
+		--pict-far: #5d6673;
+		--pict-env: #2a3039;
+		--pict-line: #5d6673;
 		color-scheme: dark;
 	}
 }
@@ -201,6 +210,33 @@ button:disabled {
 	background: var(--fg);
 	color: var(--bg);
 	border-color: var(--fg);
+}
+
+.pictogram {
+	background: var(--surface);
+	border-radius: 16px;
+	padding: 12px;
+	overflow: hidden;
+}
+
+.pictogram svg {
+	width: 100%;
+	height: auto;
+	display: block;
+	overflow: visible;
+}
+
+.pictogram-controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.pictogram-controls .chip {
+	flex: 1;
+	min-width: 64px;
+	padding: 0 12px;
 }
 
 .log ul {
