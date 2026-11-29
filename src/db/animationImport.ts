@@ -22,8 +22,11 @@ import type {
 
 /**
  * The info fields `info` fills on `exercise`: those empty there and given
- * and non-empty in the file. Muscles are two fields, and a muscle that ends
- * up in both is dropped from the secondary list.
+ * and non-empty in the file. A set field is never touched. Muscles are two
+ * fields kept disjoint (ADR-0016): a filled primary leaves out the muscles
+ * already in the set secondary (and stays unset if none remain), and a filled
+ * secondary leaves out the muscles in primary, set or just filled. Muscles
+ * keep vocabulary order, and an empty list is stored as no field.
  */
 function buildFill(exercise: Exercise, info: AnimationInfo | undefined) {
 	const changes: Partial<Exercise> = {};
