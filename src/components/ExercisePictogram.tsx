@@ -108,11 +108,12 @@ export function ExercisePictogram({
 	const [showProps, setShowProps] = useState(true);
 	const [phase, setPhase] = useState(0);
 	const elapsedRef = useRef(0);
-	const loadedRef = useRef(animation);
+	const { exerciseId, durationMs } = animation;
+	const loadedRef = useRef(exerciseId);
 
 	useEffect(() => {
-		if (loadedRef.current !== animation) {
-			loadedRef.current = animation;
+		if (loadedRef.current !== exerciseId) {
+			loadedRef.current = exerciseId;
 			elapsedRef.current = 0;
 			setPhase(0);
 		}
@@ -125,17 +126,19 @@ export function ExercisePictogram({
 				{ playing, speed },
 			);
 			last = now;
-			setPhase(getPhase(elapsedRef.current, animation.durationMs));
+			setPhase(getPhase(elapsedRef.current, durationMs));
 			frame = requestAnimationFrame(tick);
 		});
 		return () => cancelAnimationFrame(frame);
-	}, [animation, playing, speed]);
+	}, [exerciseId, durationMs, playing, speed]);
 
 	const scene = buildPictogramScene(animation, phase, { showProps });
 
 	return (
-		<div className="pictogram">
-			<PictogramFigure scene={scene} label={`${exerciseName} animation`} />
+		<div className="pictogram-view">
+			<div className="pictogram">
+				<PictogramFigure scene={scene} label={`${exerciseName} animation`} />
+			</div>
 			<div className="pictogram-controls">
 				<button
 					type="button"

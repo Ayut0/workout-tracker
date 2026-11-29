@@ -234,8 +234,8 @@ button:disabled {
 }
 
 .pictogram-controls .chip {
-	flex: 1;
-	min-width: 64px;
+	flex: 1 1 auto;
+	min-width: max-content;
 	padding: 0 12px;
 }
 

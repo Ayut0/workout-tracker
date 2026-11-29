@@ -83,3 +83,44 @@ describe("PictogramFigure", () => {
 		expect(fills).toContain("none");
 	});
 });
+
+describe("PictogramFigure element names", () => {
+	it("draws each shape kind as its SVG element, in order", () => {
+		const scene: PictogramScene = {
+			viewBox: [0, 0, 800, 1000],
+			shapes: [
+				{ kind: "rect", x: 0, y: 0, w: 1, h: 1, rx: 0, fill: "env" },
+				{
+					kind: "line",
+					x1: 0,
+					y1: 0,
+					x2: 1,
+					y2: 1,
+					stroke: "ink",
+					strokeWidth: 2,
+					linecap: "round",
+				},
+				{
+					kind: "polygon",
+					points: [
+						[0, 0],
+						[1, 0],
+						[1, 1],
+					],
+					fill: "ink",
+					stroke: "ink",
+					strokeWidth: 2,
+					linejoin: "round",
+				},
+				{ kind: "circle", cx: 0, cy: 0, r: 1, fill: "prop" },
+			],
+		};
+		const kids = getChildren(PictogramFigure({ scene, label: "x" }));
+		expect(kids.map((k) => k.type)).toEqual([
+			"rect",
+			"line",
+			"polygon",
+			"circle",
+		]);
+	});
+});
