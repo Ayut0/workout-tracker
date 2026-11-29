@@ -39,7 +39,7 @@ function buildFill(exercise: Exercise, info: AnimationInfo | undefined) {
 
 	const primary =
 		exercise.primaryMuscles === undefined
-			? orderMuscles(info.primaryMuscles)
+			? orderMuscles(info.primaryMuscles, exercise.secondaryMuscles)
 			: [];
 	if (primary.length > 0) {
 		changes.primaryMuscles = primary;

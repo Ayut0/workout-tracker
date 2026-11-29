@@ -193,6 +193,34 @@ describe("importAnimations", () => {
 		expect("secondaryMuscles" in (await readExercise(squat.id))).toBe(false);
 	});
 
+	it("leaves a muscle out of the filled primary when it is already secondary", async () => {
+		const squat = await addExercise({
+			name: "Squat",
+			secondaryMuscles: ["glutes"],
+		});
+		const entries = [
+			buildEntry("Squat", { primaryMuscles: ["quads", "glutes"] }),
+		];
+		const plan = await planAnimationImport(entries, database);
+		expect(plan.matched[0]?.filledFields).toEqual(["primaryMuscles"]);
+		await importAnimations(entries, database);
+		const exercise = await readExercise(squat.id);
+		expect(exercise.primaryMuscles).toEqual(["quads"]);
+		expect(exercise.secondaryMuscles).toEqual(["glutes"]);
+	});
+
+	it("leaves primary unset when all the file gives is already secondary", async () => {
+		const squat = await addExercise({
+			name: "Squat",
+			secondaryMuscles: ["glutes"],
+		});
+		const entries = [buildEntry("Squat", { primaryMuscles: ["glutes"] })];
+		const plan = await planAnimationImport(entries, database);
+		expect(plan.matched[0]?.filledFields).toEqual([]);
+		await importAnimations(entries, database);
+		expect("primaryMuscles" in (await readExercise(squat.id))).toBe(false);
+	});
+
 	it("lists unmatched names in file order and creates nothing", async () => {
 		await addExercise({ name: "Squat" });
 		const entries = [
