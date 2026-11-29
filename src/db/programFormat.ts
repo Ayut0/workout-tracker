@@ -40,11 +40,11 @@ export function findFileSizeProblem(bytes: number): string | undefined {
 	return `The file is larger than ${megabytes} MB, the most a program file may be.`;
 }
 
-function isObject(value: unknown): value is JsonObject {
+export function isObject(value: unknown): value is JsonObject {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isText(value: unknown): value is string {
+export function isText(value: unknown): value is string {
 	return (
 		typeof value === "string" && value.replace(INVISIBLE, "").trim() !== ""
 	);
@@ -68,12 +68,12 @@ function isMeasure(value: unknown): value is SetMeasure {
 }
 
 /** Adds a problem, prefixed with the JSON path it is about. */
-function addProblem(problems: string[], path: string, problem: string) {
+export function addProblem(problems: string[], path: string, problem: string) {
 	problems.push(path === "" ? problem : `${path}: ${problem}`);
 }
 
 /** Reports fields the format does not know, naming the ones it does. */
-function checkUnknownKeys(
+export function checkUnknownKeys(
 	problems: string[],
 	path: string,
 	value: JsonObject,
@@ -94,7 +94,7 @@ function checkUnknownKeys(
  * A non-empty list of at most `max` items at `path`, or undefined after
  * reporting why not. A list over its limit is not looked into.
  */
-function readNonEmptyList(
+export function readNonEmptyList(
 	problems: string[],
 	path: string,
 	value: unknown,
@@ -120,7 +120,7 @@ function readNonEmptyList(
 }
 
 /** Reports text longer than `max` characters. */
-function checkLength(
+export function checkLength(
 	problems: string[],
 	path: string,
 	text: string,
@@ -154,7 +154,7 @@ function checkAmount(
 }
 
 /** Checks a whole number from `min` to `max`; false after reporting. */
-function checkCount(
+export function checkCount(
 	problems: string[],
 	path: string,
 	value: unknown,
@@ -179,7 +179,7 @@ function checkCount(
 }
 
 /** An object at `path`, or undefined after reporting it is not one. */
-function readObject(
+export function readObject(
 	problems: string[],
 	path: string,
 	value: unknown,
@@ -189,11 +189,11 @@ function readObject(
 	return undefined;
 }
 
-function joinPath(path: string, key: string): string {
+export function joinPath(path: string, key: string): string {
 	return path === "" ? key : `${path}.${key}`;
 }
 
-function joinIndexPath(path: string, i: number): string {
+export function joinIndexPath(path: string, i: number): string {
 	return `${path}[${i}]`;
 }
 

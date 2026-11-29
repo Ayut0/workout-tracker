@@ -421,3 +421,81 @@ export type ProgramImportResult =
 	| { ok: true; templatesCreated: number; exercisesCreated: number }
 	| { ok: false; reason: "already-imported"; blocks: number[] }
 	| { ok: false; reason: "invalid-sets"; errors: string[] };
+
+/** The body points an animation tracks, in the order each frame lists them. */
+export type AnimationJoint =
+	| "nose"
+	| "lShoulder"
+	| "rShoulder"
+	| "lElbow"
+	| "rElbow"
+	| "lWrist"
+	| "rWrist"
+	| "lHip"
+	| "rHip"
+	| "lKnee"
+	| "rKnee"
+	| "lAnkle"
+	| "rAnkle"
+	| "lToe"
+	| "rToe";
+
+/** What a prop in an animation is drawn as. */
+export type AnimationPropType =
+	| "bar"
+	| "bench"
+	| "block"
+	| "cable"
+	| "dumbbell"
+	| "dumbbells"
+	| "kettlebell"
+	| "pad"
+	| "plate"
+	| "post"
+	| "roller"
+	| "rope"
+	| "stick"
+	| "wall";
+
+/** One prop of an animation; which fields it needs depends on its type. */
+export interface AnimationProp {
+	type: AnimationPropType;
+	anchor?: [number, number];
+	hand?: "l" | "r" | "both";
+	bellUp?: boolean;
+	at?: "knees" | "side";
+	side?: "l" | "r";
+	rect?: [number, number, number, number];
+}
+
+/**
+ * The render data of an exercise's pictogram animation: pose frames of
+ * 0 to 1 coordinates (y points down) that the app draws as a looping figure.
+ */
+export interface ExerciseAnimation {
+	exerciseId: string;
+	durationMs: number;
+	/** Width and height of the drawing area; the longer side is 1. */
+	box: [number, number];
+	ground: number;
+	joints: AnimationJoint[];
+	farSide: "l" | "r";
+	/** Each frame lists x, y for every joint, in `joints` order. */
+	frames: number[][];
+	props: AnimationProp[];
+	layers?: "front";
+}
+
+/** What an animation file may state about the exercise besides the drawing. */
+export type AnimationInfo = ExerciseAttributes & ExerciseInstructions;
+
+/** One checked entry of an animation file. */
+export interface AnimationEntry {
+	exercise: string;
+	animation: Omit<ExerciseAnimation, "exerciseId">;
+	info?: AnimationInfo;
+}
+
+export type AnimationParseResult =
+	| { ok: true; entries: AnimationEntry[] }
+	| { ok: false; errors: string[] };
