@@ -9,9 +9,10 @@ import type {
 	AnimationImportPlan,
 	AnimationImportResult,
 } from "../db/types";
+import { readBundledAnimations } from "../lib/bundledAnimations";
 import { requestPersistentStorage } from "../lib/persistentStorage";
 
-/** Where the animation import is: pick a file → preview → done. */
+/** Where the animation import is: pick a file or the shipped one → preview → done. */
 export type AnimationImportState =
 	| { step: "idle" }
 	| { step: "busy"; message: string }
@@ -42,6 +43,17 @@ export function useAnimationImport() {
 		}
 	}
 
+	/** Checks an animation file's text and previews it; nothing is written. */
+	async function showPreview(text: string) {
+		const parsed = parseAnimationFile(text);
+		if (!parsed.ok) {
+			setState({ step: "invalid", errors: parsed.errors });
+			return;
+		}
+		const plan = await planAnimationImport(parsed.entries);
+		setState({ step: "preview", entries: parsed.entries, plan });
+	}
+
 	return {
 		state,
 		/** Reads and checks an animation file and shows what importing does. */
@@ -53,13 +65,12 @@ export function useAnimationImport() {
 					setState({ step: "invalid", errors: [tooLarge] });
 					return;
 				}
-				const parsed = parseAnimationFile(await file.text());
-				if (!parsed.ok) {
-					setState({ step: "invalid", errors: parsed.errors });
-					return;
-				}
-				const plan = await planAnimationImport(parsed.entries);
-				setState({ step: "preview", entries: parsed.entries, plan });
+				await showPreview(await file.text());
+			}),
+		/** Reads the animations the app ships (ADR-0022) and shows what importing does. */
+		chooseBundled: () =>
+			run("Reading the animations…", async () => {
+				await showPreview(await readBundledAnimations());
 			}),
 		/** Saves the previewed animations. */
 		confirm: (entries: AnimationEntry[]) =>

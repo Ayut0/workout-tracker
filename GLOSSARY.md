@@ -21,16 +21,17 @@ that takes effect once the progression suggestions use `deriveIncrementKg`
 
 **Instructions** — How an exercise is performed, written by the lifter: an
 optional text and an optional web link. One per exercise, shared by every
-workout and template that uses it, and readable while logging. The app ships
-none, but the lifter may import their own from an animation file, which fills
-only empty fields and never overwrites what they wrote. Not to be confused
+workout and template that uses it, and readable while logging. The lifter may
+also import them from an animation file, the included one or their own, which
+fills only empty fields and never overwrites what they wrote. Not to be confused
 with **notes**, which belong to one workout (or plan) and say what to do or
 what happened that time.
 
 **Animation** — A looping pictogram of an exercise: a stick figure moving
 through pose frames, with props such as a bar or bench. One per exercise, kept
 apart from the exercise record, imported from an animation file made outside
-the app, and replaced when the file is imported again. It goes with the
+the app (the one the app includes, or the lifter's own), and replaced when a
+file is imported again. It goes with the
 exercise: deleted when the exercise is deleted, kept when it is archived, and
 carried in backups. The app draws it as given and never corrects it.
 

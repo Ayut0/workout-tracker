@@ -1,7 +1,11 @@
 # 0021. Exercise animations: a pictogram per exercise, imported from a file
 
-- Status: accepted
+- Status: accepted; superseded in part by ADR-0022
 - Date: 2026-11-29
+
+> Superseded in part by [ADR-0022](0022-bundled-exercise-animations.md): the
+> app now also ships one animation file (14 exercises), imported from Settings
+> through the same preview and rules below. Importing from a file stays.
 
 ## Context
 
@@ -20,6 +24,7 @@ schema version and the backup format, so it is an Escalation area (AGENTS.md).
 - **Imported from a file, not bundled.** The app ships no animation, as it
   ships no instructions (ADR-0020): no exercise wording or movement data in
   the repo. The lifter imports a file they made, and it stays on their phone.
+  (ADR-0022 supersedes this in part: the app now ships one file as well.)
 - **A store keyed by `exerciseId`:** `exerciseAnimations`, Dexie version 4,
   schema `exerciseAnimations: "exerciseId"`, no other index. Version 4 only
   adds a store, so it needs no upgrade step, and versions 1 to 3 are not
