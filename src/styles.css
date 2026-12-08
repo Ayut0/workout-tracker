@@ -44,6 +44,7 @@
 
 html,
 body {
+	min-height: 100%;
 	margin: 0;
 	background: var(--bg);
 	color: var(--fg);
@@ -342,6 +343,17 @@ a:focus-visible {
 	padding-right: env(safe-area-inset-right);
 	background: var(--surface);
 	border-top: 1px solid var(--line);
+}
+
+/* iOS standalone can leave a strip below the fixed bar; paint it as bar. */
+.tabbar::after {
+	content: "";
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	height: 200px;
+	background: var(--surface);
 }
 
 .tab {
