@@ -22,10 +22,12 @@ export function App() {
 
 	return (
 		<RestSessionProvider>
-			<main className="app">
-				<Screen route={route} />
-			</main>
-			<TabBar active={route?.tab ?? null} />
+			<div className="shell">
+				<main className="app">
+					<Screen route={route} />
+				</main>
+				<TabBar active={route?.tab ?? null} />
+			</div>
 		</RestSessionProvider>
 	);
 }

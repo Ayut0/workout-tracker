@@ -54,19 +54,33 @@ body {
 	-webkit-text-size-adjust: 100%;
 }
 
+.shell {
+	display: flex;
+	flex-direction: column;
+	/* Large viewport height: iOS standalone can report a shorter dvh/vh. */
+	height: 100vh;
+}
+
+@supports (height: 100lvh) {
+	.shell {
+		height: 100lvh;
+	}
+}
+
 .app {
+	flex: 1;
+	min-height: 0;
+	width: 100%;
 	max-width: 480px;
 	margin: 0 auto;
+	overflow-y: auto;
 	padding-top: max(24px, env(safe-area-inset-top));
-	/* Clear the fixed tab bar, which itself sits above the home indicator. */
-	padding-bottom: calc(
-		32px +
-		var(--tabbar-height) +
-		env(safe-area-inset-bottom)
-	);
+	/* The tab bar is a flex sibling below, so only breathing room is needed. */
+	padding-bottom: 32px;
 	padding-left: max(16px, env(safe-area-inset-left));
 	padding-right: max(16px, env(safe-area-inset-right));
 	display: grid;
+	align-content: start;
 	gap: 24px;
 }
 
@@ -332,8 +346,7 @@ a:focus-visible {
 }
 
 .tabbar {
-	position: fixed;
-	inset: auto 0 0;
+	flex: none;
 	display: grid;
 	/* One equal column per tab, however many TABS holds. */
 	grid-auto-flow: column;
@@ -343,17 +356,6 @@ a:focus-visible {
 	padding-right: env(safe-area-inset-right);
 	background: var(--surface);
 	border-top: 1px solid var(--line);
-}
-
-/* iOS standalone can leave a strip below the fixed bar; paint it as bar. */
-.tabbar::after {
-	content: "";
-	position: absolute;
-	top: 100%;
-	left: 0;
-	right: 0;
-	height: 200px;
-	background: var(--surface);
 }
 
 .tab {
