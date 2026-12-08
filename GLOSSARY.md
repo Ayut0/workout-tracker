@@ -22,8 +22,9 @@ that takes effect once the progression suggestions use `deriveIncrementKg`
 **Instructions** — How an exercise is performed, written by the lifter: an
 optional text and an optional web link. One per exercise, shared by every
 workout and template that uses it, and readable while logging. The lifter may
-also import them from an animation file, the included one or their own, which
-fills only empty fields and never overwrites what they wrote. Not to be confused
+also import them from the included instructions file or an animation file (the
+included one or their own), which fills only empty fields and never overwrites
+what they wrote. Not to be confused
 with **notes**, which belong to one workout (or plan) and say what to do or
 what happened that time.
 

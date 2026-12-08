@@ -7,6 +7,9 @@
 > app now ships one animation file whose entries carry instructions, confirmed
 > as public by the owner. They reach an exercise only through an import the
 > lifter confirms, which fills empty fields and never overwrites theirs.
+>
+> [ADR-0024](0024-bundled-exercise-instructions.md) adds a second shipped file,
+> of instructions only, with the same fill rule.
 
 ## Context
 

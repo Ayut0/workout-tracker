@@ -298,3 +298,26 @@ export const ANIMATION_INFO_KEYS = [
 	"category",
 	"equipment",
 ] as const satisfies readonly (keyof AnimationInfo)[];
+
+/** The format name an instructions file declares. */
+export const INSTRUCTIONS_FORMAT = "workout-tracker-instructions";
+
+/** The version of the instructions file format this app reads. */
+export const INSTRUCTIONS_FORMAT_VERSION = 1;
+
+export const INSTRUCTIONS_FILE_KEYS = [
+	"format",
+	"formatVersion",
+	"exercises",
+] as const;
+
+export const INSTRUCTIONS_ENTRY_KEYS = [
+	"exercise",
+	"instructions",
+	"instructionsUrl",
+] as const;
+
+export const INSTRUCTIONS_LIMITS = {
+	maxExercises: 500,
+	maxNameLength: 100,
+} as const;
