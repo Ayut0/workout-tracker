@@ -39,7 +39,7 @@ the 48 exercises of `programs/block-1.json` + the 14 exercises of
 
 1. [x] **#125 Starter file + plan/add in `src/db` + ADR-0023** — data file, sync
    test, `planStarterImport` / `addStarterExercises` with tests (TDD).
-2. [ ] **#126 Settings button + preview + empty-picker link** — `useStarterImport`
+2. [x] **#126 Settings button + preview + empty-picker link** — `useStarterImport`
    hook, `StarterImport` component, link in `ExercisePicker`.
 
 ## Measures of the 14 animation exercises (owner-confirmed 2026-12-08)

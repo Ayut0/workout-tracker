@@ -1,7 +1,9 @@
 import { useId, useState } from "react";
 import type { Exercise } from "../../db/types";
+import { SETTINGS_PATH } from "../../lib/routes";
 import { ExerciseList } from "../ExerciseList";
 import { ExerciseNameForm } from "../ExerciseNameForm";
+import { Link } from "../Link";
 
 type ExercisePickerProps = {
 	/** Library exercises matching the query; undefined while loading. */
@@ -66,9 +68,14 @@ export function ExercisePicker({
 					exercises={exercises}
 					onSelect={onPick}
 					empty={
-						query.trim() === ""
-							? "Your library is empty. Create an exercise above."
-							: "No exercise matches that name."
+						query.trim() === "" ? (
+							<>
+								Your library is empty. Create an exercise above, or add the
+								starter exercises in <Link to={SETTINGS_PATH}>Settings</Link>.
+							</>
+						) : (
+							"No exercise matches that name."
+						)
 					}
 				/>
 			)}
