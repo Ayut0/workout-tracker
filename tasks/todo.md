@@ -74,4 +74,5 @@ the 48 exercises of `programs/block-1.json` + the 14 exercises of
 - [ ] Owner approves the table and judges the near misses (in the PR), before merge.
 - [ ] #139 (UI and credit in Settings) is a separate PR.
 
-Review: 28 matched, 11 near misses left out until accepted, 9 with no good match.
+Review: 28 matched, 9 with no good match. Of 11 near misses the owner accepted
+N6 (Hamstring Stretch), N8 (Pogo Jump) and N11 (Vertical Jump): 31 in the table.

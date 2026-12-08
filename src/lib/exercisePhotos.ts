@@ -17,6 +17,8 @@ export const EXERCISE_PHOTO_IDS: Readonly<Record<string, string>> = {
 	"Deadlift (Barbell)": "Barbell_Deadlift",
 	"Goblet Squat Hold": "Goblet_Squat",
 	"Hammer Curl (Dumbbell)": "Hammer_Curls",
+	// Accepted near miss: named a calf stretch, but the pose is ours.
+	"Hamstring Stretch": "Standing_Gastrocnemius_Calf_Stretch",
 	"Hanging Knee Raise": "Hanging_Leg_Raise",
 	"Incline Bench Press (Dumbbell)": "Incline_Dumbbell_Press",
 	"Iso-Lateral Row (Machine)": "Leverage_Iso_Row",
@@ -24,6 +26,8 @@ export const EXERCISE_PHOTO_IDS: Readonly<Record<string, string>> = {
 	"Lateral Bound": "Lateral_Bound",
 	"Lateral Raise (Dumbbell)": "Side_Lateral_Raise",
 	"Pallof Press": "Pallof_Press",
+	// Accepted near miss: the same ankle hop, with a rope.
+	"Pogo Jump": "Rope_Jumping",
 	"Preacher Curl (Machine)": "Machine_Preacher_Curls",
 	"Reverse Fly (Machine)": "Reverse_Machine_Flyes",
 	"Romanian Deadlift (Barbell)": "Romanian_Deadlift",
@@ -35,6 +39,8 @@ export const EXERCISE_PHOTO_IDS: Readonly<Record<string, string>> = {
 	"Squat (Barbell)": "Barbell_Squat",
 	"Triceps Extension": "Triceps_Pushdown",
 	"Triceps Extension (Dumbbell)": "Standing_Dumbbell_Triceps_Extension",
+	// Accepted near miss: starts in a deeper crouch.
+	"Vertical Jump": "Rocket_Jump",
 	"World's Greatest Stretch": "Worlds_Greatest_Stretch",
 };
 
