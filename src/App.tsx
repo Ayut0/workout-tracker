@@ -1,6 +1,7 @@
 import { RestSessionProvider } from "./components/RestSessionProvider";
 import { RestTimerBar } from "./components/RestTimerBar";
 import { TabBar } from "./components/TabBar";
+import { ViewportDebug } from "./components/ViewportDebug";
 import { useRestSession } from "./hooks/useRestSession";
 import { useRoute } from "./hooks/useRoute";
 import type { Route } from "./lib/routes";
@@ -19,9 +20,11 @@ import { Workout } from "./screens/Workout";
 /** The app shell: the screen for the current URL above the bottom tab bar. */
 export function App() {
 	const route = useRoute();
+	const isDebug = new URLSearchParams(window.location.search).has("debug");
 
 	return (
 		<RestSessionProvider>
+			{isDebug ? <ViewportDebug /> : null}
 			<div className="shell">
 				<main className="app">
 					<Screen route={route} />
