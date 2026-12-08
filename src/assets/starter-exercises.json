@@ -1,0 +1,254 @@
+{
+	"format": "workout-tracker-starter-exercises",
+	"formatVersion": 1,
+	"exercises": [
+		{
+			"name": "90/90 Hip Hold",
+			"measure": "seconds"
+		},
+		{
+			"name": "90/90 Hip Switch",
+			"measure": "reps"
+		},
+		{
+			"name": "Adductor Rockback",
+			"measure": "seconds"
+		},
+		{
+			"name": "Ankle Rocks",
+			"measure": "reps"
+		},
+		{
+			"name": "Arnold Press (Dumbbell)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Bench Lat Stretch",
+			"measure": "seconds"
+		},
+		{
+			"name": "Bench Press (Barbell)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Bench Thoracic Extension",
+			"measure": "reps"
+		},
+		{
+			"name": "Bench-Straddle Kettlebell Adductor Shift",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Bike Sprint",
+			"measure": "seconds"
+		},
+		{
+			"name": "Broad Jump",
+			"measure": "reps"
+		},
+		{
+			"name": "Bulgarian Split Squat",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Chin Up",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Chin Up (Assisted)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Couch Stretch",
+			"measure": "seconds"
+		},
+		{
+			"name": "Dead Hang",
+			"measure": "seconds"
+		},
+		{
+			"name": "Deadlift (Barbell)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Doorway Chest Stretch",
+			"measure": "seconds"
+		},
+		{
+			"name": "Drop and Stick",
+			"measure": "reps"
+		},
+		{
+			"name": "Easy Cardio",
+			"measure": "seconds"
+		},
+		{
+			"name": "Goblet Squat Hold",
+			"measure": "seconds"
+		},
+		{
+			"name": "Half-Kneeling Cable Chop (Rope)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Half-Kneeling Cable Overhead Side Bend",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Half-Kneeling Dumbbell External Rotation to Press",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Half-Kneeling Single-Arm Dumbbell Press",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Hammer Curl (Dumbbell)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Hamstring Stretch",
+			"measure": "seconds"
+		},
+		{
+			"name": "Hanging Knee Raise",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Incline Bench Press (Dumbbell)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Inverted Row",
+			"measure": "reps"
+		},
+		{
+			"name": "Iso-Lateral Row (Machine)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Knee-to-Wall Ankle Stretch",
+			"measure": "seconds"
+		},
+		{
+			"name": "Lat Pulldown (Cable)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Lateral Bound",
+			"measure": "reps"
+		},
+		{
+			"name": "Lateral Raise (Dumbbell)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Pallof Press",
+			"measure": "reps"
+		},
+		{
+			"name": "Plate Raise Squat Hold",
+			"measure": "seconds"
+		},
+		{
+			"name": "Pogo Jump",
+			"measure": "reps"
+		},
+		{
+			"name": "Preacher Curl (Machine)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Reverse Fly (Machine)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Romanian Deadlift (Barbell)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Seated Hip Rotation (Bench)",
+			"measure": "reps"
+		},
+		{
+			"name": "Seated Leg Curl (Machine)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Seated Leg Press (Machine)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Side Plank",
+			"measure": "seconds"
+		},
+		{
+			"name": "Single Arm DB Bench Press",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Single Arm Row (Dumbbell)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Single Leg Glute Bridge",
+			"measure": "reps"
+		},
+		{
+			"name": "Squat (Barbell)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Suitcase Carry",
+			"measure": "distance"
+		},
+		{
+			"name": "Suitcase March",
+			"measure": "seconds"
+		},
+		{
+			"name": "Supine Windshield Wiper (Kettlebell + Roller)",
+			"measure": "reps"
+		},
+		{
+			"name": "Tabletop Windshield Wiper (Block + Stick)",
+			"measure": "reps"
+		},
+		{
+			"name": "Tall-Kneeling Dumbbell Curl to Press",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Thoracic Rotation",
+			"measure": "reps"
+		},
+		{
+			"name": "Triceps Extension",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Triceps Extension (Dumbbell)",
+			"measure": "weight-reps"
+		},
+		{
+			"name": "Vertical Jump",
+			"measure": "reps"
+		},
+		{
+			"name": "Wall Knee Drive",
+			"measure": "reps"
+		},
+		{
+			"name": "Wall Slide",
+			"measure": "reps"
+		},
+		{
+			"name": "Weighted Couch Stretch",
+			"measure": "seconds"
+		},
+		{
+			"name": "World's Greatest Stretch",
+			"measure": "reps"
+		}
+	]
+}
