@@ -312,3 +312,63 @@ export async function importProgram(
 		},
 	);
 }
+
+/** One imported block of a program: what the Settings list shows. */
+export interface ImportedProgramBlock {
+	programId: string;
+	programName: string;
+	block: number;
+	templateCount: number;
+}
+
+/** Imported blocks, grouped from the templates' program links; no writes. */
+export async function listImportedProgramBlocks(
+	database: WorkoutDB = db,
+): Promise<ImportedProgramBlock[]> {
+	const templates = await database.templates.toArray();
+	const blocks = new Map<string, ImportedProgramBlock>();
+	for (const { program } of templates) {
+		if (program === undefined) continue;
+		const key = `${program.programId}\u0000${program.block}`;
+		const found = blocks.get(key);
+		if (found) {
+			found.templateCount += 1;
+		} else {
+			blocks.set(key, {
+				programId: program.programId,
+				programName: program.programName,
+				block: program.block,
+				templateCount: 1,
+			});
+		}
+	}
+	return [...blocks.values()].sort(
+		(a, b) =>
+			a.programName.localeCompare(b.programName) ||
+			a.programId.localeCompare(b.programId) ||
+			a.block - b.block,
+	);
+}
+
+/**
+ * Deletes every template imported as one block of a program, in one
+ * transaction, and returns how many went. Only templates carrying that exact
+ * program link are touched; hand-made templates, exercises and workouts
+ * (which hold their own copies) are kept. Destructive: confirm first.
+ */
+export async function deleteProgramBlock(
+	programId: string,
+	block: number,
+	database: WorkoutDB = db,
+): Promise<number> {
+	return database.transaction("rw", database.templates, async () => {
+		const templates = await database.templates.toArray();
+		const ids = templates
+			.filter(
+				(t) => t.program?.programId === programId && t.program.block === block,
+			)
+			.map((t) => t.id);
+		await database.templates.bulkDelete(ids);
+		return ids.length;
+	});
+}
