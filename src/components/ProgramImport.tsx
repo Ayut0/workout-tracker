@@ -1,6 +1,10 @@
 import type { ChangeEvent } from "react";
 import type { ProgramImportPlan } from "../db/types";
-import { useProgramImport } from "../hooks/useProgramImport";
+import {
+	removeProgramBlock,
+	useImportedProgramBlocks,
+	useProgramImport,
+} from "../hooks/useProgramImport";
 import { describeMeasure } from "../lib/setMeasure";
 
 function formatCount(count: number, singular: string, plural: string): string {
@@ -24,6 +28,7 @@ export function ProgramImport() {
 				Import a training program file as templates, one per week and day.
 				Templates, exercises and workouts already here are kept as they are.
 			</p>
+			<ImportedBlocks />
 			{state.step === "idle" && (
 				<label className="secondary file-pick">
 					Import program
@@ -86,6 +91,48 @@ export function ProgramImport() {
 				</>
 			)}
 		</div>
+	);
+}
+
+/** Imported blocks, each with a confirmed bulk delete of its templates. */
+function ImportedBlocks() {
+	const blocks = useImportedProgramBlocks();
+	if (blocks === undefined || blocks.length === 0) return null;
+
+	function remove(
+		programId: string,
+		name: string,
+		block: number,
+		count: number,
+	) {
+		const label = formatCount(count, "template", "templates");
+		if (
+			!window.confirm(
+				`Delete ${label} of “${name}”, block ${block}? Your logged workouts are kept.`,
+			)
+		)
+			return;
+		void removeProgramBlock(programId, block);
+	}
+
+	return (
+		<ul className="import-list imported-blocks">
+			{blocks.map((b) => (
+				<li key={`${b.programId}-${b.block}`}>
+					{b.programName}, block {b.block}:{" "}
+					{formatCount(b.templateCount, "template", "templates")}{" "}
+					<button
+						type="button"
+						className="danger"
+						onClick={() =>
+							remove(b.programId, b.programName, b.block, b.templateCount)
+						}
+					>
+						Delete block
+					</button>
+				</li>
+			))}
+		</ul>
 	);
 }
 

@@ -1,6 +1,12 @@
+import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { findFileSizeProblem, parseProgram } from "../db/programFormat";
-import { importProgram, previewProgramImport } from "../db/programImport";
+import {
+	deleteProgramBlock,
+	importProgram,
+	listImportedProgramBlocks,
+	previewProgramImport,
+} from "../db/programImport";
 import type { ProgramFile, ProgramImportPlan } from "../db/types";
 import { requestPersistentStorage } from "../lib/persistentStorage";
 
@@ -73,4 +79,17 @@ export function useProgramImport() {
 			}),
 		reset: () => setState({ step: "idle" }),
 	};
+}
+
+/** Imported program blocks, live; undefined while loading. */
+export function useImportedProgramBlocks() {
+	return useLiveQuery(() => listImportedProgramBlocks(), []);
+}
+
+/** Deletes an imported block's templates; resolves to how many went. */
+export function removeProgramBlock(
+	programId: string,
+	block: number,
+): Promise<number> {
+	return deleteProgramBlock(programId, block);
 }

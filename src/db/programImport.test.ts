@@ -5,7 +5,9 @@ import { WorkoutDB } from "./index";
 import { parseProgram } from "./programFormat";
 import {
 	buildProgramTemplateName,
+	deleteProgramBlock,
 	importProgram,
+	listImportedProgramBlocks,
 	previewProgramImport,
 } from "./programImport";
 import { listTemplates, startWorkoutFromTemplate } from "./templates";
@@ -374,5 +376,95 @@ describe("importProgram", () => {
 			week: 2,
 			day: "B",
 		});
+	});
+});
+
+describe("deleting an imported block", () => {
+	it("lists blocks with their template counts", async () => {
+		const one = readSampleBlock(1);
+		await importProgram(one, database);
+		await importProgram(readSampleBlock(2), database);
+
+		const blocks = await listImportedProgramBlocks(database);
+		const templatesInBlock = await database.templates
+			.filter((t) => t.program?.block === 1)
+			.count();
+
+		expect(blocks.map((b) => b.block)).toEqual([1, 2]);
+		expect(blocks[0]).toMatchObject({
+			programId: one.programId,
+			templateCount: templatesInBlock,
+		});
+	});
+
+	it("deletes only that block's templates, keeping others, exercises and workouts", async () => {
+		await importProgram(readSampleBlock(1), database);
+		await importProgram(readSampleBlock(2), database);
+		await database.templates.add({
+			id: "hand-made",
+			name: "Mine",
+			exercises: [],
+		});
+		const exerciseCount = await database.exercises.count();
+		const [first] = (await listTemplates(database)).filter(
+			(t) => t.program?.block === 1,
+		);
+		const program = first?.program;
+		if (!first || !program) throw new Error("no imported template");
+		const started = await startWorkoutFromTemplate(first.id, 1, database);
+		expect(started.ok).toBe(true);
+		const block2 = (await listImportedProgramBlocks(database)).find(
+			(b) => b.block === 2,
+		);
+
+		const deleted = await deleteProgramBlock(program.programId, 1, database);
+
+		expect(deleted).toBeGreaterThan(0);
+		const left = await database.templates.toArray();
+		expect(left.some((t) => t.program?.block === 1)).toBe(false);
+		expect(left.filter((t) => t.program?.block === 2)).toHaveLength(
+			block2?.templateCount ?? -1,
+		);
+		expect(left.some((t) => t.id === "hand-made")).toBe(true);
+		expect(await database.exercises.count()).toBe(exerciseCount);
+		expect(await database.workouts.count()).toBe(1);
+	});
+
+	it("returns 0 for a block that is not there, and allows re-import after deleting", async () => {
+		const program = readSampleBlock(1);
+		await importProgram(program, database);
+		expect(await deleteProgramBlock("nope", 1, database)).toBe(0);
+
+		await deleteProgramBlock(program.programId, 1, database);
+
+		expect((await importProgram(program, database)).ok).toBe(true);
+	});
+
+	it("treats program ids that differ only in case or spacing as one program", async () => {
+		const program = readSampleBlock(1);
+		await importProgram(program, database);
+		const [first] = await database.templates.toArray();
+		if (!first?.program) throw new Error("no imported template");
+		const total = await database.templates.count();
+		// A second template of the same program whose stored id differs in case.
+		await database.templates.add({
+			...first,
+			id: "case-variant",
+			program: {
+				...first.program,
+				programId: ` ${first.program.programId.toUpperCase()} `,
+			},
+		});
+
+		const blocks = await listImportedProgramBlocks(database);
+		expect(blocks).toHaveLength(1);
+		expect(blocks[0]?.templateCount).toBe(total + 1);
+
+		const deleted = await deleteProgramBlock(
+			first.program.programId.toUpperCase(),
+			1,
+			database,
+		);
+		expect(deleted).toBe(total + 1);
 	});
 });
