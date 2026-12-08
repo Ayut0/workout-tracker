@@ -4,6 +4,7 @@ import { BackupRestore } from "../components/BackupRestore";
 import { InstructionsImport } from "../components/InstructionsImport";
 import { Link } from "../components/Link";
 import { ProgramImport } from "../components/ProgramImport";
+import { StarterImport } from "../components/StarterImport";
 import { StrongImport } from "../components/StrongImport";
 import type { WeightUnit } from "../db/types";
 import { useSettings } from "../hooks/useSettings";
@@ -68,6 +69,11 @@ export function Settings() {
 			<section aria-labelledby="program">
 				<h2 id="program">Training program</h2>
 				<ProgramImport />
+			</section>
+
+			<section aria-labelledby="starters">
+				<h2 id="starters">Starter exercises</h2>
+				<StarterImport />
 			</section>
 
 			<section aria-labelledby="animations">
