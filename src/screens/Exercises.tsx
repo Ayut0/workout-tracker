@@ -4,6 +4,7 @@ import { ExerciseInstructionsForm } from "../components/ExerciseInstructionsForm
 import { ExerciseList } from "../components/ExerciseList";
 import { ExerciseMeasureField } from "../components/ExerciseMeasureField";
 import { ExerciseNameForm } from "../components/ExerciseNameForm";
+import { ExercisePhotos } from "../components/ExercisePhotos";
 import { ExercisePictogram } from "../components/ExercisePictogram";
 import { ExerciseRestField } from "../components/ExerciseRestField";
 import type { ExerciseNameResult } from "../db";
@@ -18,13 +19,20 @@ import {
 } from "../hooks/useLibraryExercises";
 import { useSettings } from "../hooks/useSettings";
 import { describeExerciseNameError } from "../lib/exerciseLibrary";
+import { findExercisePicture } from "../lib/exercisePicture";
 
-/** The exercise's pictogram, when an animation was imported for it. */
-function ExerciseAnimationView({ exercise }: { exercise: Exercise }) {
+/** The exercise's pictogram, or its photos when it has no animation. */
+function ExercisePictureView({ exercise }: { exercise: Exercise }) {
 	const animation = useExerciseAnimation(exercise.id);
-	if (!animation) return null;
-	return (
-		<ExercisePictogram animation={animation} exerciseName={exercise.name} />
+	const picture = findExercisePicture(exercise.name, animation);
+	if (!picture) return null;
+	return picture.kind === "animation" ? (
+		<ExercisePictogram
+			animation={picture.animation}
+			exerciseName={exercise.name}
+		/>
+	) : (
+		<ExercisePhotos paths={picture.paths} exerciseName={exercise.name} />
 	);
 }
 
@@ -144,7 +152,7 @@ export function Exercises() {
 						}
 						renderExpanded={(exercise) => (
 							<div className="exercise-edit">
-								<ExerciseAnimationView exercise={exercise} />
+								<ExercisePictureView exercise={exercise} />
 								<ExerciseNameForm
 									key={exercise.id}
 									label="Rename"

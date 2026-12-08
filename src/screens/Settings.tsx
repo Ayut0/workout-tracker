@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { AnimationImport } from "../components/AnimationImport";
 import { BackupRestore } from "../components/BackupRestore";
+import { ExercisePhotoCredit } from "../components/ExercisePhotoCredit";
 import { InstructionsImport } from "../components/InstructionsImport";
 import { Link } from "../components/Link";
 import { ProgramImport } from "../components/ProgramImport";
@@ -84,6 +85,11 @@ export function Settings() {
 			<section aria-labelledby="instructions">
 				<h2 id="instructions">Exercise instructions</h2>
 				<InstructionsImport />
+			</section>
+
+			<section aria-labelledby="photos">
+				<h2 id="photos">Exercise photos</h2>
+				<ExercisePhotoCredit />
 			</section>
 
 			<section aria-labelledby="diagnostics">

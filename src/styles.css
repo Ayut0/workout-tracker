@@ -234,6 +234,21 @@ button:disabled {
 	overflow: hidden;
 }
 
+/* Start and end photos side by side; each keeps its own shape. */
+.exercise-photos {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: center;
+	gap: 8px;
+}
+
+.exercise-photos img {
+	width: 100%;
+	height: auto;
+	display: block;
+	border-radius: 12px;
+}
+
 .pictogram svg {
 	width: 100%;
 	height: auto;

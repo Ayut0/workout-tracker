@@ -76,3 +76,21 @@ the 48 exercises of `programs/block-1.json` + the 14 exercises of
 
 Review: 28 matched, 9 with no good match. Of 11 near misses the owner accepted
 N6 (Hamstring Stretch), N8 (Pogo Jump) and N11 (Vertical Jump): 31 in the table.
+
+---
+
+# #139 Exercise photos: show in the library (ADR-0025)
+
+Stacked on `feat/issue-138-exercise-photos` (PR #141).
+
+- [x] `src/lib/exercisePicture.ts`: animation wins, else photos, else nothing; nothing while the animation is still loading (test first).
+- [x] `useExerciseAnimation` returns `null` for "none", so "loading" is distinct.
+- [x] `ExercisePhotos` component with alt text; any photo shape (test first).
+- [x] Credit section in Settings (test first).
+- [x] Verify commands, self-review, check in the built app including offline.
+- [ ] PR against the #138 branch, `@claude review`.
+
+Review: lint, typecheck, build and test pass (992 passed, 2 skipped). Checked in
+the built app with the preview server stopped: photos come from the service
+worker; a renamed exercise with a stored animation shows only the animation; an
+exercise with neither shows no image.
