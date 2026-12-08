@@ -10,7 +10,9 @@
 	--bad: #c2412d;
 	--font: system-ui, -apple-system, "Helvetica Neue", sans-serif;
 	--mono: ui-monospace, "SF Mono", Menlo, monospace;
-	--tabbar-height: 56px;
+	--tabbar-height: 44px;
+	/* The home indicator needs ~14px less than the full safe-area inset. */
+	--tabbar-inset: max(0px, calc(env(safe-area-inset-bottom) - 14px));
 	--pict-ink: #1d2430;
 	--pict-far: #9aa4b1;
 	--pict-env: #e3e6ea;
@@ -366,7 +368,7 @@ a:focus-visible {
 	/* One equal column per tab, however many TABS holds. */
 	grid-auto-flow: column;
 	grid-auto-columns: 1fr;
-	padding-bottom: env(safe-area-inset-bottom);
+	padding-bottom: var(--tabbar-inset);
 	padding-left: env(safe-area-inset-left);
 	padding-right: env(safe-area-inset-right);
 	background: var(--surface);
@@ -1284,7 +1286,7 @@ fieldset {
 /* Sticks above the tab bar while resting; sits last in the flow so it hides nothing. */
 .rest-bar {
 	position: sticky;
-	bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 8px);
+	bottom: calc(var(--tabbar-height) + var(--tabbar-inset) + 8px);
 	z-index: 1;
 	display: grid;
 	gap: 8px;
