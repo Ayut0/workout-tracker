@@ -64,3 +64,14 @@ the 48 exercises of `programs/block-1.json` + the 14 exercises of
 ## Review
 
 - #125 built on `feat/issue-125-starter-exercises` (uncommitted): starter file (62), sync test, `planStarterImport` / `addStarterExercises`, ADR-0023. lint, typecheck, build and test pass (958 passed, 2 skipped).
+
+---
+
+# #138 Exercise photos: table and files (ADR-0025)
+
+- [x] Look at the candidate photos for all 48 block-1 exercises.
+- [x] Tests first, then `src/lib/exercisePhotos.ts`, 56 JPGs in `public/exercise-photos/`, `jpg` precached.
+- [ ] Owner approves the table and judges the near misses (in the PR), before merge.
+- [ ] #139 (UI and credit in Settings) is a separate PR.
+
+Review: 28 matched, 11 near misses left out until accepted, 9 with no good match.
