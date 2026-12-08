@@ -522,3 +522,34 @@ export interface AnimationImportResult {
 	exercisesUpdated: number;
 	unmatched: string[];
 }
+
+/** One checked entry of an instructions file. */
+export interface InstructionsEntry {
+	exercise: string;
+	info: ExerciseInstructions;
+}
+
+export type InstructionsParseResult =
+	| { ok: true; entries: InstructionsEntry[] }
+	| { ok: false; errors: string[] };
+
+/** One exercise an instructions import would match. */
+export interface InstructionsImportMatch {
+	exerciseId: string;
+	exerciseName: string;
+	archived: boolean;
+	/** Empty when the exercise keeps what it already has. */
+	filledFields: (keyof ExerciseInstructions)[];
+}
+
+/** What importing an instructions file would do. */
+export interface InstructionsImportPlan {
+	matched: InstructionsImportMatch[];
+	/** File names that match no exercise, in file order. */
+	unmatched: string[];
+}
+
+export interface InstructionsImportResult {
+	exercisesUpdated: number;
+	unmatched: string[];
+}

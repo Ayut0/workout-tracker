@@ -1,9 +1,13 @@
 # 0022. Bundled exercise animations: the app ships one animation file
 
-- Status: accepted
+- Status: accepted; superseded in part by ADR-0024
 - Date: 2026-12-08
 - Supersedes in part: ADR-0020 ("the app ships none": no exercise wording in
   the repo) and ADR-0021 ("Imported from a file, not bundled")
+
+> Superseded in part by [ADR-0024](0024-bundled-exercise-instructions.md):
+> the app also ships an instructions file; this one is no longer the only
+> shipped file.
 
 ## Context
 
