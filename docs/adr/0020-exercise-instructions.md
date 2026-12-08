@@ -1,6 +1,6 @@
 # 0020. Exercise instructions: a lifter-written text and link per exercise
 
-- Status: accepted; superseded in part by ADR-0022
+- Status: accepted; superseded in part by ADR-0022 and ADR-0023
 - Date: 2026-11-22
 
 > Superseded in part by [ADR-0022](0022-bundled-exercise-animations.md): the
@@ -10,6 +10,10 @@
 >
 > [ADR-0024](0024-bundled-exercise-instructions.md) adds a second shipped file,
 > of instructions only, with the same fill rule.
+>
+> Superseded in part by [ADR-0023](0023-starter-exercise-list.md): the app
+> also ships a starter list of exercise names and measures, added to the
+> library only when the lifter asks.
 
 ## Context
 

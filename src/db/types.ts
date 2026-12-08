@@ -553,3 +553,21 @@ export interface InstructionsImportResult {
 	exercisesUpdated: number;
 	unmatched: string[];
 }
+
+/** One exercise of the starter list the app ships (ADR-0023). */
+export interface StarterExercise {
+	name: string;
+	measure: SetMeasure;
+}
+
+export interface StarterImportPlan {
+	/** Starters the library lacks, in list order. */
+	toAdd: StarterExercise[];
+	/** Library names of starters it already has (archived included). */
+	alreadyInLibrary: string[];
+}
+
+export interface StarterImportResult {
+	added: number;
+	alreadyInLibrary: number;
+}

@@ -19,6 +19,11 @@ decide the progression increment when set, otherwise the name's "(Dumbbell)" mar
 that takes effect once the progression suggestions use `deriveIncrementKg`
 (a later change), not yet.
 
+**Starter exercises** — The list of exercise names and measures the app ships
+(ADR-0023), so a new library is not empty. Added only when the lifter asks, and
+only the names the library lacks; an exercise already there, archived or not,
+is left as it is.
+
 **Instructions** — How an exercise is performed, written by the lifter: an
 optional text and an optional web link. One per exercise, shared by every
 workout and template that uses it, and readable while logging. The lifter may

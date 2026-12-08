@@ -63,7 +63,7 @@ function isAmount(value: unknown): value is number {
 	return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
-function isMeasure(value: unknown): value is SetMeasure {
+export function isMeasure(value: unknown): value is SetMeasure {
 	return SET_MEASURES.some((measure) => measure === value);
 }
 

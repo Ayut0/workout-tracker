@@ -33,3 +33,12 @@ Patterns to avoid, written after a correction. Review at the start of a session.
   creates each shared file and give the others their own file (or a later
   hand-off). Expect to rebase the rest onto `main` after each squash-merge, and
   ask before force-pushing.
+
+### 5. Write a product decision down where the next session will find it
+- **What happened:** The owner remembered deciding early on that animations
+  from another library would be used besides the 14 we made. No issue, ADR,
+  memory or Claude Code transcript held it, so a later session could not find
+  it and the owner could not recall the source either.
+- **Rule:** When the owner decides something about scope, data sources or the
+  product, record it in the repo before the session ends: an ADR if it shapes
+  the design, otherwise an issue. A decision that lives only in a chat is lost.

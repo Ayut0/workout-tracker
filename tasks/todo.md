@@ -1,0 +1,66 @@
+# Starter exercises (option A, list ①)
+
+## Problem
+
+The library starts empty, so the exercise picker (template editor and active
+workout) shows nothing until the lifter imports or types exercises. The 14
+bundled animations also attach to nothing, because the animation import never
+creates exercises and none of the 14 names is in `programs/block-1.json`.
+
+## Decision (owner, 2026-12-08)
+
+Ship a starter exercise list and add it from Settings. The list is ①:
+the 48 exercises of `programs/block-1.json` + the 14 exercises of
+`src/assets/exercise-animations.json` = 62 exercises.
+
+## Design
+
+- **File:** `src/assets/starter-exercises.json`: `{ format:
+  "workout-tracker-starter-exercises", formatVersion: 1, exercises: [{ name,
+  measure }] }`. Names and measures only; muscles, instructions etc. still come
+  from the animation import (ADR-0021 fills empty fields).
+- **Kept in sync by a test:** every exercise in `programs/block-1.json` and
+  every animation in the bundled file has a starter entry with the same
+  measure, and no name appears twice (`normalizeExerciseName`).
+- **Import (`src/db/starterExercises.ts`):** `planStarterImport(file, db)` →
+  `{ toAdd, alreadyInLibrary }` (archived matches count as present, never
+  restored); `addStarterExercises(db)` plans again inside one transaction and
+  only adds. Never renames, changes a measure, or deletes.
+- **UI:** Settings → "Starter exercises": button → preview ("adds 62, 0
+  already in your library") → confirm. Loaded on demand like
+  `readBundledAnimations`, so offline works via the precache.
+- **Empty picker:** the "Your library is empty" text in `ExercisePicker` gains
+  a link to Settings so a new user finds it.
+- **ADR-0023:** supersedes ADR-0020 in part (the app now ships exercise
+  names). Names are already public in the repo (block-1, ADR-0022), so no new
+  wording is published.
+
+## Slices (one issue → one PR each)
+
+1. [x] **#125 Starter file + plan/add in `src/db` + ADR-0023** — data file, sync
+   test, `planStarterImport` / `addStarterExercises` with tests (TDD).
+2. [ ] **#126 Settings button + preview + empty-picker link** — `useStarterImport`
+   hook, `StarterImport` component, link in `ExercisePicker`.
+
+## Measures of the 14 animation exercises (owner-confirmed 2026-12-08)
+
+| Exercise | Proposed measure |
+| --- | --- |
+| Half-Kneeling Cable Chop (Rope) | weight-reps |
+| Half-Kneeling Cable Overhead Side Bend | weight-reps |
+| Bench-Straddle Kettlebell Adductor Shift | weight-reps |
+| Half-Kneeling Single-Arm Dumbbell Press | weight-reps |
+| Tall-Kneeling Dumbbell Curl to Press | weight-reps |
+| Half-Kneeling Dumbbell External Rotation to Press | weight-reps |
+| Inverted Row | reps |
+| Seated Hip Rotation (Bench) | reps |
+| Wall Knee Drive | reps |
+| Supine Windshield Wiper (Kettlebell + Roller) | reps |
+| Tabletop Windshield Wiper (Block + Stick) | reps |
+| Weighted Couch Stretch | seconds |
+| Plate Raise Squat Hold | seconds |
+| Suitcase March | seconds |
+
+## Review
+
+- #125 built on `feat/issue-125-starter-exercises` (uncommitted): starter file (62), sync test, `planStarterImport` / `addStarterExercises`, ADR-0023. lint, typecheck, build and test pass (958 passed, 2 skipped).
