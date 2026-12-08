@@ -1,7 +1,12 @@
 # 0020. Exercise instructions: a lifter-written text and link per exercise
 
-- Status: accepted
+- Status: accepted; superseded in part by ADR-0022
 - Date: 2026-11-22
+
+> Superseded in part by [ADR-0022](0022-bundled-exercise-animations.md): the
+> app now ships one animation file whose entries carry instructions, confirmed
+> as public by the owner. They reach an exercise only through an import the
+> lifter confirms, which fills empty fields and never overwrites theirs.
 
 ## Context
 
