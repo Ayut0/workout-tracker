@@ -439,4 +439,32 @@ describe("deleting an imported block", () => {
 
 		expect((await importProgram(program, database)).ok).toBe(true);
 	});
+
+	it("treats program ids that differ only in case or spacing as one program", async () => {
+		const program = readSampleBlock(1);
+		await importProgram(program, database);
+		const [first] = await database.templates.toArray();
+		if (!first?.program) throw new Error("no imported template");
+		const total = await database.templates.count();
+		// A second template of the same program whose stored id differs in case.
+		await database.templates.add({
+			...first,
+			id: "case-variant",
+			program: {
+				...first.program,
+				programId: ` ${first.program.programId.toUpperCase()} `,
+			},
+		});
+
+		const blocks = await listImportedProgramBlocks(database);
+		expect(blocks).toHaveLength(1);
+		expect(blocks[0]?.templateCount).toBe(total + 1);
+
+		const deleted = await deleteProgramBlock(
+			first.program.programId.toUpperCase(),
+			1,
+			database,
+		);
+		expect(deleted).toBe(total + 1);
+	});
 });

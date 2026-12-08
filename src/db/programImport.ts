@@ -329,7 +329,7 @@ export async function listImportedProgramBlocks(
 	const blocks = new Map<string, ImportedProgramBlock>();
 	for (const { program } of templates) {
 		if (program === undefined) continue;
-		const key = `${program.programId}\u0000${program.block}`;
+		const key = `${buildProgramKey(program.programId)}\u0000${program.block}`;
 		const found = blocks.get(key);
 		if (found) {
 			found.templateCount += 1;
@@ -352,8 +352,8 @@ export async function listImportedProgramBlocks(
 
 /**
  * Deletes every template imported as one block of a program, in one
- * transaction, and returns how many went. Only templates carrying that exact
- * program link are touched; hand-made templates, exercises and workouts
+ * transaction, and returns how many went. Only templates of that program (ids
+ * compared ignoring case and spacing, as the import does) and block are touched; hand-made templates, exercises and workouts
  * (which hold their own copies) are kept. Destructive: confirm first.
  */
 export async function deleteProgramBlock(
@@ -361,11 +361,16 @@ export async function deleteProgramBlock(
 	block: number,
 	database: WorkoutDB = db,
 ): Promise<number> {
+	// The same notion of "same program" as the import's duplicate check.
+	const key = buildProgramKey(programId);
 	return database.transaction("rw", database.templates, async () => {
 		const templates = await database.templates.toArray();
 		const ids = templates
 			.filter(
-				(t) => t.program?.programId === programId && t.program.block === block,
+				(t) =>
+					t.program !== undefined &&
+					buildProgramKey(t.program.programId) === key &&
+					t.program.block === block,
 			)
 			.map((t) => t.id);
 		await database.templates.bulkDelete(ids);
