@@ -56,7 +56,21 @@ body {
 	-webkit-text-size-adjust: 100%;
 }
 
+/* Only .app scrolls. If the document scrolls too (the shell is 100lvh, which can
+   exceed the visible area in iOS standalone), the page header slides up under
+   the status bar. */
+html,
+body {
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+
 .shell {
+	/* Pinned to the top edge so extra height can only fall off the bottom. */
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
 	display: flex;
 	flex-direction: column;
 	/* Large viewport height: iOS standalone can report a shorter dvh/vh. */
