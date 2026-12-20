@@ -94,3 +94,16 @@ Review: lint, typecheck, build and test pass (992 passed, 2 skipped). Checked in
 the built app with the preview server stopped: photos come from the service
 worker; a renamed exercise with a stored animation shows only the animation; an
 exercise with neither shows no image.
+
+---
+
+# #149 Exercise animation or photos while logging a workout
+
+- [x] Tests first: the row appears for a picture alone, and a closed row draws none.
+- [x] `useExercisePicture` and `ExercisePictureView`, shared by the Exercises tab and the workout card.
+- [x] Verify commands, self-review, check in the browser at 390px.
+- [ ] PR, `@claude review`.
+
+Review: lint, typecheck, build and test pass (1005 passed, 2 skipped). In the
+browser: the animation plays, photos show when there is no animation, an
+exercise with neither has no row, and closing the row removes the picture.

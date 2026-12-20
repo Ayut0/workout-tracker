@@ -4,14 +4,13 @@ import { ExerciseInstructionsForm } from "../components/ExerciseInstructionsForm
 import { ExerciseList } from "../components/ExerciseList";
 import { ExerciseMeasureField } from "../components/ExerciseMeasureField";
 import { ExerciseNameForm } from "../components/ExerciseNameForm";
-import { ExercisePhotos } from "../components/ExercisePhotos";
-import { ExercisePictogram } from "../components/ExercisePictogram";
+import { ExercisePictureView } from "../components/ExercisePictureView";
 import { ExerciseRestField } from "../components/ExerciseRestField";
 import type { ExerciseNameResult } from "../db";
 import { DEFAULT_SET_MEASURE } from "../db/constants";
 import type { Exercise, SetMeasure } from "../db/types";
 import { resolveMeasure } from "../db/workoutLog";
-import { useExerciseAnimation } from "../hooks/useExerciseAnimation";
+import { useExercisePicture } from "../hooks/useExercisePicture";
 import {
 	exerciseLibraryActions,
 	useArchivedExercises,
@@ -19,20 +18,14 @@ import {
 } from "../hooks/useLibraryExercises";
 import { useSettings } from "../hooks/useSettings";
 import { describeExerciseNameError } from "../lib/exerciseLibrary";
-import { findExercisePicture } from "../lib/exercisePicture";
 
 /** The exercise's pictogram, or its photos when it has no animation. */
-function ExercisePictureView({ exercise }: { exercise: Exercise }) {
-	const animation = useExerciseAnimation(exercise.id);
-	const picture = findExercisePicture(exercise.name, animation);
-	if (!picture) return null;
-	return picture.kind === "animation" ? (
-		<ExercisePictogram
-			animation={picture.animation}
-			exerciseName={exercise.name}
-		/>
-	) : (
-		<ExercisePhotos paths={picture.paths} exerciseName={exercise.name} />
+function LibraryPicture({ exercise }: { exercise: Exercise }) {
+	const picture = useExercisePicture(exercise.id, exercise.name);
+	return (
+		picture && (
+			<ExercisePictureView picture={picture} exerciseName={exercise.name} />
+		)
 	);
 }
 
@@ -152,7 +145,7 @@ export function Exercises() {
 						}
 						renderExpanded={(exercise) => (
 							<div className="exercise-edit">
-								<ExercisePictureView exercise={exercise} />
+								<LibraryPicture exercise={exercise} />
 								<ExerciseNameForm
 									key={exercise.id}
 									label="Rename"
