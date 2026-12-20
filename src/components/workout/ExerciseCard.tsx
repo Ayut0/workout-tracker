@@ -3,6 +3,7 @@ import type { WorkoutExerciseDetail } from "../../db";
 import { MEASURE_FIELDS } from "../../db/constants";
 import type { SetMeasure, WeightUnit, WorkoutSet } from "../../db/types";
 import type { SetChanges } from "../../db/workoutLog";
+import { useExercisePicture } from "../../hooks/useExercisePicture";
 import { describeFieldColumn } from "../../lib/setMeasure";
 import { ExerciseNotes } from "./ExerciseNotes";
 import { InstructionsRow } from "./InstructionsRow";
@@ -57,6 +58,7 @@ export function ExerciseCard({
 	onToggleSetDone,
 	onRemoveSet,
 }: ExerciseCardProps) {
+	const picture = useExercisePicture(entry.workoutExercise.exerciseId, name);
 	const headingId = `exercise-${entry.workoutExercise.id}`;
 	const withPrevious = renderPrevious !== undefined;
 	const fields = MEASURE_FIELDS[measure];
@@ -103,6 +105,8 @@ export function ExerciseCard({
 			<InstructionsRow
 				instructions={instructions}
 				instructionsUrl={instructionsUrl}
+				exerciseName={name}
+				picture={picture}
 			/>
 			<ExerciseNotes notes={entry.workoutExercise.notes} />
 			{suggestions}
