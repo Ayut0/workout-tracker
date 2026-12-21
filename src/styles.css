@@ -11,8 +11,12 @@
 	--font: system-ui, -apple-system, "Helvetica Neue", sans-serif;
 	--mono: ui-monospace, "SF Mono", Menlo, monospace;
 	--tabbar-height: 44px;
-	/* The home indicator needs ~14px less than the full safe-area inset. */
-	--tabbar-inset: max(0px, calc(env(safe-area-inset-bottom) - 14px));
+	/* The home indicator needs ~14px less than the full safe-area inset, and
+	   nothing where iOS already leaves a strip below the page (lvh - dvh). */
+	--tabbar-inset: max(
+		0px,
+		calc(env(safe-area-inset-bottom) - 14px - (100lvh - 100dvh))
+	);
 	--pict-ink: #1d2430;
 	--pict-far: #9aa4b1;
 	--pict-env: #e3e6ea;
@@ -56,31 +60,28 @@ body {
 	-webkit-text-size-adjust: 100%;
 }
 
-/* Only .app scrolls. If the document scrolls too (the shell is 100lvh, which can
-   exceed the visible area in iOS standalone), the page header slides up under
-   the status bar. */
+/* Only .app scrolls. If the document scrolls too, the page header slides up
+   under the status bar. */
 html,
 body {
 	overflow: hidden;
 	overscroll-behavior: none;
 }
 
-.shell {
-	/* Pinned to the top edge so extra height can only fall off the bottom. */
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
-	display: flex;
-	flex-direction: column;
-	/* Large viewport height: iOS standalone can report a shorter dvh/vh. */
-	height: 100vh;
+/* iOS standalone can end the page short of the screen edge (59px on a 393x852
+   iPhone). Only this background shows there, so it matches the tab bar. */
+html {
+	background: var(--surface);
 }
 
-@supports (height: 100lvh) {
-	.shell {
-		height: 100lvh;
-	}
+.shell {
+	/* Pinned to the visible area. Do not size this with vh/lvh: they can exceed
+	   what iOS standalone draws, which cuts off the tab bar. */
+	position: fixed;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	background: var(--bg);
 }
 
 .app {
