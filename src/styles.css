@@ -74,6 +74,15 @@ html {
 	background: var(--surface);
 }
 
+/* iOS 26 shortens the viewport by the status bar height while the document is
+   shorter than the screen (WebKit 301108). Making the document screen-tall lets
+   the shell reach the bottom edge. */
+@media (display-mode: standalone) {
+	html {
+		min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
+	}
+}
+
 .shell {
 	/* Pinned to the visible area. Do not size this with vh/lvh: they can exceed
 	   what iOS standalone draws, which cuts off the tab bar. */
