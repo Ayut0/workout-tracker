@@ -110,7 +110,7 @@ exercise with neither has no row, and closing the row removes the picture.
 
 ---
 
-# Video links for exercises with no animation and no photos (plan, awaiting owner's go-ahead)
+# Video links for exercises with no animation and no photos (ADR-0024)
 
 Of the 62 starter exercises, 14 have an animation and 31 have photos. 17 have
 neither. Give 16 of them a video link; Easy Cardio can be any activity, so it
@@ -148,7 +148,13 @@ Candidates. Existence, title and channel checked through YouTube's oEmbed on
 | Thoracic Rotation | https://www.youtube.com/watch?v=917w2gqZwZQ | Petroski Physio |
 | Wall Slide | https://www.youtube.com/watch?v=lktFHyGhffk | KAIST Sports-Complex |
 
-- [ ] Owner watches the candidates and approves or swaps them.
-- [ ] Test first: every starter exercise except Easy Cardio has an animation, photos or a link.
-- [ ] Add the links; note them in ADR-0024.
-- [ ] Verify commands, self-review.
+- [x] Owner approves the plan for the 16 exercises (2026-12-22).
+- [ ] Owner watches the videos and swaps any that do not fit, before merge.
+- [x] Test first: every starter exercise except Easy Cardio has an animation, photos or a link.
+- [x] Add the links; note them in ADR-0024.
+- [x] Verify commands, self-review.
+
+Review: lint, typecheck, build and test pass (1006 passed, 2 skipped). In the
+built app at 390px: importing again over instructions already imported adds
+only the missing links and keeps the lifter's own link; the workout card shows
+the video link.
