@@ -107,3 +107,48 @@ exercise with neither shows no image.
 Review: lint, typecheck, build and test pass (1005 passed, 2 skipped). In the
 browser: the animation plays, photos show when there is no animation, an
 exercise with neither has no row, and closing the row removes the picture.
+
+---
+
+# Video links for exercises with no animation and no photos (plan, awaiting owner's go-ahead)
+
+Of the 62 starter exercises, 14 have an animation and 31 have photos. 17 have
+neither. Give 16 of them a video link; Easy Cardio can be any activity, so it
+gets none.
+
+- **How:** add `instructionsUrl` to their entries in
+  `src/assets/exercise-instructions.json`. The format, the import (fills only
+  empty fields), the safe-link check and the link on the workout card already
+  exist (ADR-0020, ADR-0024). No schema, backup or UI change. The video opens
+  in a new tab and needs a network; nothing is embedded or bundled.
+- **On the phone:** import the included instructions again in Settings. An
+  exercise that already has the text gains only the link; own links are kept.
+- **Animations later:** an animation (from the owner's recording) can be added
+  to any of them and shows beside the link.
+
+Candidates. Existence, title and channel checked through YouTube's oEmbed on
+2026-12-22; the videos themselves have **not** been watched.
+
+| Exercise | Video | Channel |
+| --- | --- | --- |
+| 90/90 Hip Switch | https://www.youtube.com/watch?v=HUZimFZJZWU | Alejandro Matias |
+| 90/90 Hip Hold | https://www.youtube.com/watch?v=rzu9OTtMYGU | The Movement Fix |
+| Adductor Rockback | https://www.youtube.com/watch?v=YnzWnR-5fic | The Barbell Physio |
+| Ankle Rocks | https://www.youtube.com/watch?v=Hm_Iu72bJJg | 80/20 Endurance |
+| Bench Lat Stretch | https://www.youtube.com/watch?v=5v9e1hPknvA | Gos Training Systems |
+| Bench Thoracic Extension | https://www.youtube.com/watch?v=VAzl0iFn_rk | Dr. Christy Lee |
+| Chin Up (Assisted) | https://www.youtube.com/watch?v=bs02BThv4Lc | Live Lean TV Daily Exercises |
+| Couch Stretch | https://www.youtube.com/watch?v=-rsIS-wl-ig | Seriously Strong Training |
+| Dead Hang | https://www.youtube.com/watch?v=g0I7Jv3oqKw | Move All Ways |
+| Doorway Chest Stretch | https://www.youtube.com/watch?v=YAtrTy1C2Fs | Melissa Cormier |
+| Drop and Stick | https://www.youtube.com/watch?v=J_lxD4n18Fo | Knob Noster Physical Therapy |
+| Knee-to-Wall Ankle Stretch | https://www.youtube.com/watch?v=NqgwyM9hXMI | Victoria Park Osteopaths |
+| Seated Leg Press (Machine) | https://www.youtube.com/watch?v=7p84pgtt0Ug | ET Fitness LLC |
+| Suitcase Carry | https://www.youtube.com/watch?v=y-hn_Ha1-RE | Dr. Carl Baird |
+| Thoracic Rotation | https://www.youtube.com/watch?v=917w2gqZwZQ | Petroski Physio |
+| Wall Slide | https://www.youtube.com/watch?v=lktFHyGhffk | KAIST Sports-Complex |
+
+- [ ] Owner watches the candidates and approves or swaps them.
+- [ ] Test first: every starter exercise except Easy Cardio has an animation, photos or a link.
+- [ ] Add the links; note them in ADR-0024.
+- [ ] Verify commands, self-review.
