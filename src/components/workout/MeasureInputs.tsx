@@ -24,8 +24,8 @@ type MeasureInputsProps = {
 
 /**
  * The inputs of a set row for its exercise's measure (ADR-0012): weight and
- * reps, reps, seconds or distance. Fields the measure does not show are left
- * as stored. Edits are saved as typed.
+ * reps, reps, seconds, distance, or time and distance. Fields the measure does
+ * not show are left as stored. Edits are saved as typed.
  */
 export function MeasureInputs({
 	measure,
@@ -39,6 +39,7 @@ export function MeasureInputs({
 		<MeasureInput
 			key={field}
 			field={field}
+			measure={measure}
 			value={values[field]}
 			label={label}
 			weightUnit={weightUnit}
@@ -50,6 +51,8 @@ export function MeasureInputs({
 
 type MeasureInputProps = {
 	field: MeasureField;
+	/** Picks the units time and distance are typed in. */
+	measure: SetMeasure;
 	value: number | undefined;
 	label: string;
 	weightUnit: WeightUnit;
@@ -60,6 +63,7 @@ type MeasureInputProps = {
 
 function MeasureInput({
 	field,
+	measure,
 	value,
 	label,
 	weightUnit,
@@ -67,13 +71,15 @@ function MeasureInput({
 	onChange,
 }: MeasureInputProps) {
 	const input = useDraftField(
-		formatFieldInput(field, value, weightUnit),
+		formatFieldInput(field, value, weightUnit, measure),
 		(text) => {
-			const read = readFieldInput(field, text, weightUnit);
+			const read = readFieldInput(field, text, weightUnit, measure);
 			if (read.ok) onChange({ [field]: read.value });
 		},
 	);
-	const whole = field === "reps" || field === "seconds";
+	// Cardio minutes can be decimal ("32.5"): a phone keypad has no colon.
+	const whole =
+		field === "reps" || (field === "seconds" && measure === "seconds");
 	return (
 		<input
 			className="set-input"
@@ -83,8 +89,8 @@ function MeasureInput({
 			enterKeyHint={last ? "done" : "next"}
 			autoComplete="off"
 			placeholder="–"
-			aria-label={`${label} ${describeFieldInput(field, weightUnit)}`}
-			aria-invalid={!readFieldInput(field, input.value, weightUnit).ok}
+			aria-label={`${label} ${describeFieldInput(field, weightUnit, measure)}`}
+			aria-invalid={!readFieldInput(field, input.value, weightUnit, measure).ok}
 			{...input}
 		/>
 	);

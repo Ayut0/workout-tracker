@@ -36,7 +36,7 @@ One JSON object; every field not listed is rejected.
 | `…days[].name` | non-empty text, optional | What the day trains, e.g. `"Lower"`. |
 | `…days[].exercises[]` | non-empty list | Exercises in order. |
 | `…exercises[].name` | non-empty text | Matched to the library ignoring case and spacing (ADR-0005), else created. |
-| `…exercises[].measure` | `"weight-reps"`, `"reps"`, `"seconds"`, `"distance"`, optional | The exercise's measure (ADR-0012); default `"weight-reps"`. One measure per exercise in the file; it may be given on any mention. |
+| `…exercises[].measure` | `"weight-reps"`, `"reps"`, `"seconds"`, `"distance"`, `"time-distance"`, optional | The exercise's measure (ADR-0012); default `"weight-reps"`. One measure per exercise in the file; it may be given on any mention. |
 | `…exercises[].notes` | text, optional | Cues shown while logging (ADR-0014). |
 | `…exercises[].sets[]` | non-empty list | Planned sets in order. |
 | `…sets[].weightKg` | number ≥ 0 | Kilograms (weight-reps only). |

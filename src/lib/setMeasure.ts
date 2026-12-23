@@ -2,10 +2,14 @@ import { SET_MEASURES } from "../db/constants";
 import type { MeasureField, SetMeasure, WeightUnit } from "../db/types";
 import { formatWeightValue, roundForDisplay } from "./units";
 import {
+	METRES_PER_KM,
 	readDistanceField,
+	readKilometresField,
+	readMinutesField,
 	readRepsField,
 	readSecondsField,
 	readWeightField,
+	SECONDS_PER_MINUTE,
 	type SetFieldInput,
 } from "./workoutLog";
 
@@ -17,7 +21,16 @@ import {
  * the writes need it too.
  */
 
-const SECONDS_PER_MINUTE = 60;
+/** Decimal places of a distance in kilometres: whole metres. */
+const KM_DECIMALS = 3;
+
+/**
+ * Whether a measure shows time in minutes and distance in kilometres, as
+ * cardio is, instead of seconds and metres. Storage is the same either way.
+ */
+function usesCardioUnits(measure: SetMeasure): boolean {
+	return measure === "time-distance";
+}
 
 /** Whether a value (such as a select's) names a measure. */
 export function isSetMeasure(value: unknown): value is SetMeasure {
@@ -35,6 +48,8 @@ export function describeMeasure(measure: SetMeasure): string {
 			return "Time (seconds)";
 		case "distance":
 			return "Distance (metres)";
+		case "time-distance":
+			return "Time and distance (min, km)";
 	}
 }
 
@@ -45,9 +60,37 @@ export function describeMeasure(measure: SetMeasure): string {
 export function formatSetSeconds(stored: number): string {
 	const seconds = Math.round(stored);
 	if (seconds < SECONDS_PER_MINUTE) return `${seconds} s`;
+	return formatClock(seconds);
+}
+
+/** Whole seconds as minutes and seconds, e.g. "1:35". */
+function formatClock(seconds: number): string {
 	const minutes = Math.floor(seconds / SECONDS_PER_MINUTE);
 	const rest = seconds % SECONDS_PER_MINUTE;
 	return `${minutes}:${String(rest).padStart(2, "0")}`;
+}
+
+/** A cardio time as its input shows it: "30" for whole minutes, else "32:30". */
+function formatMinutesValue(stored: number): string {
+	const seconds = Math.round(stored);
+	return seconds % SECONDS_PER_MINUTE === 0
+		? String(seconds / SECONDS_PER_MINUTE)
+		: formatClock(seconds);
+}
+
+/** A cardio time, e.g. "30 min" or "32:30". */
+export function formatMinutes(stored: number): string {
+	const text = formatMinutesValue(stored);
+	return text.includes(":") ? text : `${text} min`;
+}
+
+function formatKilometresValue(metres: number): string {
+	return String(roundForDisplay(metres / METRES_PER_KM, KM_DECIMALS));
+}
+
+/** A cardio distance, e.g. "5.2 km". */
+export function formatKilometres(metres: number): string {
+	return `${formatKilometresValue(metres)} km`;
 }
 
 /** A set's distance in metres, e.g. "400 m". */
@@ -55,10 +98,11 @@ export function formatDistance(metres: number): string {
 	return `${roundForDisplay(metres)} m`;
 }
 
-/** A field's column heading in a set grid, e.g. "kg", "Reps", "Sec", "m". */
+/** A field's column heading in a set grid, e.g. "kg", "Reps", "Sec", "Min". */
 export function describeFieldColumn(
 	field: MeasureField,
 	unit: WeightUnit,
+	measure: SetMeasure,
 ): string {
 	switch (field) {
 		case "weightKg":
@@ -66,9 +110,9 @@ export function describeFieldColumn(
 		case "reps":
 			return "Reps";
 		case "seconds":
-			return "Sec";
+			return usesCardioUnits(measure) ? "Min" : "Sec";
 		case "distanceM":
-			return "m";
+			return usesCardioUnits(measure) ? "km" : "m";
 	}
 }
 
@@ -76,6 +120,7 @@ export function describeFieldColumn(
 export function describeFieldInput(
 	field: MeasureField,
 	unit: WeightUnit,
+	measure: SetMeasure,
 ): string {
 	switch (field) {
 		case "weightKg":
@@ -83,27 +128,31 @@ export function describeFieldInput(
 		case "reps":
 			return "reps";
 		case "seconds":
-			return "time (seconds)";
+			return usesCardioUnits(measure) ? "time (minutes)" : "time (seconds)";
 		case "distanceM":
-			return "distance (m)";
+			return usesCardioUnits(measure) ? "distance (km)" : "distance (m)";
 	}
 }
 
-/** A stored value as an input shows it: weight in the user's unit, the rest as numbers. */
+/** A stored value as an input shows it: weight in the user's unit, time and distance in the measure's. */
 export function formatFieldInput(
 	field: MeasureField,
 	value: number | undefined,
 	unit: WeightUnit,
+	measure: SetMeasure,
 ): string {
 	if (value === undefined) return "";
 	switch (field) {
 		case "weightKg":
 			return formatWeightValue(value, unit);
 		case "distanceM":
-			return String(roundForDisplay(value));
+			return usesCardioUnits(measure)
+				? formatKilometresValue(value)
+				: String(roundForDisplay(value));
 		case "reps":
 			return String(value);
 		case "seconds":
+			if (usesCardioUnits(measure)) return formatMinutesValue(value);
 			// Whole seconds, the only form readSecondsField takes back.
 			return String(Math.round(value));
 	}
@@ -114,6 +163,7 @@ export function readFieldInput(
 	field: MeasureField,
 	text: string,
 	unit: WeightUnit,
+	measure: SetMeasure,
 ): SetFieldInput {
 	switch (field) {
 		case "weightKg":
@@ -121,8 +171,12 @@ export function readFieldInput(
 		case "reps":
 			return readRepsField(text);
 		case "seconds":
-			return readSecondsField(text);
+			return usesCardioUnits(measure)
+				? readMinutesField(text)
+				: readSecondsField(text);
 		case "distanceM":
-			return readDistanceField(text);
+			return usesCardioUnits(measure)
+				? readKilometresField(text)
+				: readDistanceField(text);
 	}
 }

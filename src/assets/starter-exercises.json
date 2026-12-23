@@ -80,7 +80,7 @@
 		},
 		{
 			"name": "Easy Cardio",
-			"measure": "seconds"
+			"measure": "time-distance"
 		},
 		{
 			"name": "Goblet Squat Hold",

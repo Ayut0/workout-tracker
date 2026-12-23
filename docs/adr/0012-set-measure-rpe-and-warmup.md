@@ -14,6 +14,7 @@ Each section below belongs to one issue; later issues add sections:
 - **Measure** — #63: log a set by weight and reps, reps, seconds or distance.
 - **RPE** — #64: enter RPE on a set with a 6–10 chip row.
 - **Warm-up sets** — #65: mark warm-ups and leave them out of progress.
+- **Time and distance** — log cardio in minutes and kilometres.
 
 ## Measure (#63)
 
@@ -185,3 +186,27 @@ Each section below belongs to one issue; later issues add sections:
   change (import writes).
 - Each planned set in the template editor gains a second line for the "W"
   toggle.
+
+## Time and distance (2026-12-23)
+
+### Decision
+
+- **A fifth measure, `"time-distance"`,** for cardio: it shows `seconds` and
+  `distanceM` together. A plank keeps `"seconds"` and a carry `"distance"`.
+- **Typed and shown in minutes and kilometres, stored as before.** The units
+  follow the measure (`src/lib/setMeasure.ts`); storage stays seconds and
+  metres, so there is no Dexie version and no migration, and a set logged
+  under `"seconds"` reads correctly after the switch (1200 shows as "20").
+- **Time takes "30", "32.5" or "32:30".** A decimal is a fraction of a
+  minute, since the phone keypad has no colon; it shows back as "32:30".
+  Distance takes decimals and is stored to the whole metre. The caps above
+  apply. Either field may be left empty.
+- **Easy Cardio uses it** in the starter list and `programs/block-1.json`.
+  An exercise already in a library is not changed (ADR-0023): the lifter
+  picks the measure in Exercises.
+
+### Consequences
+
+- A backup or program file with this measure is refused by app versions from
+  before it; update the app first.
+- Progress still does not chart time, distance or pace.

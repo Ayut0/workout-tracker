@@ -33,6 +33,15 @@ describe("formatPreviousSet", () => {
 		expect(formatPreviousSet({ seconds: 90 }, "kg", "seconds")).toBe("1:30");
 	});
 
+	it("shows cardio in minutes and kilometres", () => {
+		const show = (set: { seconds?: number; distanceM?: number }) =>
+			formatPreviousSet(set, "kg", "time-distance");
+		expect(show({ seconds: 1800, distanceM: 5200 })).toBe("30 min · 5.2 km");
+		expect(show({ seconds: 1950 })).toBe("32:30");
+		expect(show({ distanceM: 5000 })).toBe("5 km");
+		expect(show({})).toBeUndefined();
+	});
+
 	it("is undefined when the set lacks the measure's field", () => {
 		expect(formatPreviousSet({ weightKg: 60 }, "kg", "reps")).toBeUndefined();
 		expect(formatPreviousSet({ reps: 5 }, "kg", "seconds")).toBeUndefined();

@@ -95,7 +95,9 @@ export function TemplateExerciseCard({
 				<div className="set-head" aria-hidden="true">
 					<span>Set</span>
 					{fields.map((field) => (
-						<span key={field}>{describeFieldColumn(field, weightUnit)}</span>
+						<span key={field}>
+							{describeFieldColumn(field, weightUnit, measure)}
+						</span>
 					))}
 					<span />
 				</div>

@@ -37,9 +37,15 @@ export interface RestTimer {
 
 /**
  * What a set of an exercise records (ADR-0012): weight and reps, reps alone
- * (bodyweight), seconds (a plank) or distance in metres (a carry, a row).
+ * (bodyweight), seconds (a plank), distance in metres (a carry, a row) or time
+ * and distance (cardio), shown in minutes and kilometres.
  */
-export type SetMeasure = "weight-reps" | "reps" | "seconds" | "distance";
+export type SetMeasure =
+	| "weight-reps"
+	| "reps"
+	| "seconds"
+	| "distance"
+	| "time-distance";
 
 /** The set fields a measure can show. */
 export type MeasureField = "weightKg" | "reps" | "seconds" | "distanceM";

@@ -524,7 +524,7 @@ export type PlannedSet = Pick<
 
 /**
  * A new set added after `last` starts with the measurements the exercise's
- * measure shows (ADR-0012): weight and reps, reps, seconds or distance, and
+ * measure shows (ADR-0012), such as weight and reps or time and distance, and
  * nothing else (no RPE or notes), so a straight set is one tap to confirm.
  * Values kept hidden after a measure change are not carried into new sets.
  * Planned targets are not carried (ADR-0014): a set added mid-workout was not

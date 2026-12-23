@@ -1,5 +1,5 @@
 import type { WeightUnit } from "../db/types";
-import { parseWeightInput } from "./units";
+import { parseDecimalInput, parseWeightInput } from "./units";
 
 /**
  * Pure helpers for logging a workout. The writes themselves live in
@@ -7,7 +7,8 @@ import { parseWeightInput } from "./units";
  */
 
 const MS_PER_SECOND = 1_000;
-const SECONDS_PER_MINUTE = 60;
+export const SECONDS_PER_MINUTE = 60;
+export const METRES_PER_KM = 1_000;
 const MINUTES_PER_HOUR = 60;
 
 /** Hours (local time) at which the default workout name changes. */
@@ -109,6 +110,20 @@ export function readSecondsField(text: string): SetFieldInput {
 	);
 }
 
+/**
+ * Reads a cardio time typed in minutes: whole or decimal minutes ("30",
+ * "32.5") or minutes and seconds ("32:30"), up to MAX_SECONDS. The value is
+ * in whole seconds.
+ */
+export function readMinutesField(text: string): SetFieldInput {
+	const trimmed = text.trim();
+	if (trimmed === "") return { ok: true, value: undefined };
+	if (MINUTES_SECONDS_INPUT.test(trimmed)) return readSecondsField(trimmed);
+	const minutes = parseDecimalInput(trimmed);
+	if (minutes === undefined) return { ok: false };
+	return capFieldValue(Math.round(minutes * SECONDS_PER_MINUTE), MAX_SECONDS);
+}
+
 const DISTANCE_INPUT = /^\d+(?:[.,]\d*)?$|^[.,]\d+$/;
 
 /** Reads a set's distance in metres, 0 to MAX_DISTANCE_M; a decimal comma is accepted. */
@@ -117,4 +132,15 @@ export function readDistanceField(text: string): SetFieldInput {
 	if (trimmed === "") return { ok: true, value: undefined };
 	if (!DISTANCE_INPUT.test(trimmed)) return { ok: false };
 	return capFieldValue(Number(trimmed.replace(",", ".")), MAX_DISTANCE_M);
+}
+
+/**
+ * Reads a cardio distance typed in kilometres, up to MAX_DISTANCE_M; a
+ * decimal comma is accepted. The value is in whole metres.
+ */
+export function readKilometresField(text: string): SetFieldInput {
+	if (text.trim() === "") return { ok: true, value: undefined };
+	const km = parseDecimalInput(text);
+	if (km === undefined) return { ok: false };
+	return capFieldValue(Math.round(km * METRES_PER_KM), MAX_DISTANCE_M);
 }

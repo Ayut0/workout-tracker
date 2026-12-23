@@ -8,7 +8,8 @@ The domain language of this repo. Use these terms in code, issues and docs.
 Names are unique ignoring case and spacing. An exercise that history refers to
 is archived (hidden from the library) instead of deleted. An archived exercise
 keeps its name and can be restored. Each exercise has a **measure**, what its
-sets record: weight and reps (the default), reps only, seconds, or distance.
+sets record: weight and reps (the default), reps only, seconds, distance, or
+time and distance (cardio, shown in minutes and kilometres).
 An exercise may also have **attributes**, all optional and from fixed lists:
 **primary muscles** and **secondary muscles** (muscle groups such as chest,
 lats or quads; a muscle is one or the other, never both), a **movement
