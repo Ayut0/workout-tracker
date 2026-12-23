@@ -29,6 +29,7 @@ export function App() {
 				<main className="app">
 					<Screen route={route} />
 				</main>
+				{route?.name === "workout" ? <RestTimerBar /> : null}
 				<TabBar active={route?.tab ?? null} />
 			</div>
 		</RestSessionProvider>
@@ -39,12 +40,7 @@ function Screen({ route }: { route: Route | null }) {
 	const rest = useRestSession();
 	switch (route?.name) {
 		case "workout":
-			return (
-				<>
-					<Workout onSetCompleted={rest.start} />
-					<RestTimerBar />
-				</>
-			);
+			return <Workout onSetCompleted={rest.start} />;
 		case "history":
 			return <History />;
 		case "history-detail":

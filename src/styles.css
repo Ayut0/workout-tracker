@@ -1310,18 +1310,26 @@ fieldset {
 
 /* ---- Rest timer (#29) ---- */
 
-/* Sticks above the tab bar while resting; sits last in the flow so it hides nothing. */
+/* Docked between .app and the tab bar, outside the scroller, so it never covers
+   the sets. The side padding lines its content up with .app's 480px column. */
 .rest-bar {
-	position: sticky;
-	bottom: calc(var(--tabbar-height) + var(--tabbar-inset) + 8px);
-	z-index: 1;
+	flex: none;
 	display: grid;
 	gap: 8px;
-	padding: 10px 12px 12px;
-	border: 1px solid var(--line);
-	border-radius: 16px;
+	padding-top: 10px;
+	padding-bottom: 10px;
+	padding-left: max(
+		16px,
+		env(safe-area-inset-left),
+		calc((100% - 480px) / 2 + 16px)
+	);
+	padding-right: max(
+		16px,
+		env(safe-area-inset-right),
+		calc((100% - 480px) / 2 + 16px)
+	);
+	border-top: 1px solid var(--line);
 	background: var(--surface);
-	box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
 }
 
 .rest-track {
