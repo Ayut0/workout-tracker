@@ -28,6 +28,11 @@ have none, and an animation entry cannot carry text without pose frames.
   until the lifter has a use for one.
 - **The shipped wording is public** (the repo and site are), so the owner
   confirms it before it is merged, as for ADR-0022.
+- **Video links where there is no picture** (added 2026-12-22): an entry whose
+  exercise has neither an animation (ADR-0022) nor photos (ADR-0025) carries an
+  `instructionsUrl` to a YouTube video, chosen by hand. The file shipped no
+  links before (#130). A link redistributes nothing, so the licence limits
+  found in #124 do not apply. Easy Cardio can be any activity and has none.
 
 ## Consequences
 
@@ -36,3 +41,8 @@ have none, and an animation entry cannot carry text without pose frames.
   lifter clears the field and imports again.
 - Instructions now ship in two files. A name must not be in both, which a
   test of the instructions file checks (#130).
+- A linked video needs a network, and its owner can change or remove it. Tests
+  check the form of the links, not that they still work; replacing one is a
+  code change and a release. A phone that already has the old link keeps it.
+- Giving an exercise its own bundled animation or photos means removing its
+  link here, or relaxing the test that keeps the two in step.

@@ -44,11 +44,4 @@ describe("the shipped instructions file", () => {
 		);
 		expect(repeated).toEqual([]);
 	});
-
-	it("ships no links", () => {
-		const links = readShippedEntries().filter(
-			(entry) => entry.info.instructionsUrl !== undefined,
-		);
-		expect(links).toEqual([]);
-	});
 });
