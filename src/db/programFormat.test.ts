@@ -141,7 +141,7 @@ describe("parseProgram rejects", () => {
 		[
 			"an unknown measure",
 			buildProgramWithExercise({ name: "Row", measure: "kg", sets: [{}] }),
-			/exercises\[0\]\.measure: must be one of "weight-reps", "reps", "seconds", "distance"/,
+			/exercises\[0\]\.measure: must be one of "weight-reps", "reps", "seconds", "distance", "time-distance"/,
 		],
 		[
 			"a blank exercise name",
@@ -265,7 +265,7 @@ describe("parseProgram rejects", () => {
 				}),
 			),
 		).toEqual([
-			`${EXERCISE_PATH}.measure: must be one of "weight-reps", "reps", "seconds", "distance".`,
+			`${EXERCISE_PATH}.measure: must be one of "weight-reps", "reps", "seconds", "distance", "time-distance".`,
 		]);
 	});
 

@@ -1,7 +1,12 @@
 import { DEFAULT_SET_MEASURE, MEASURE_FIELDS } from "../db/constants";
 import type { SetMeasure, WeightUnit, WorkoutSet } from "../db/types";
 import type { SetChanges } from "../db/workoutLog";
-import { formatDistance, formatSetSeconds } from "./setMeasure";
+import {
+	formatDistance,
+	formatKilometres,
+	formatMinutes,
+	formatSetSeconds,
+} from "./setMeasure";
 import { formatWeight } from "./units";
 
 /**
@@ -19,7 +24,8 @@ export type PreviousSet = Pick<
 /**
  * A previous set in the user's unit, showing only what the exercise's measure
  * records. For weight and reps: "100 kg × 5", or "100 kg" or "5 reps" when
- * only one was recorded; for the others "12 reps", "45 s" or "400 m".
+ * only one was recorded; for the others "12 reps", "45 s", "400 m" or
+ * "30 min · 5.2 km".
  * Undefined when the set has none of the measure's fields, which the column
  * shows as "–". A past warm-up is prefixed "W " (e.g. "W 40 kg × 10"): the
  * column keeps warm-ups so set N lines up (ADR-0012), but tapping it fills a
@@ -53,6 +59,12 @@ function formatMeasure(
 			return formatIfPresent(seconds, formatSetSeconds);
 		case "distance":
 			return formatIfPresent(distanceM, formatDistance);
+		case "time-distance":
+			if (seconds !== undefined && distanceM !== undefined) {
+				return `${formatMinutes(seconds)} · ${formatKilometres(distanceM)}`;
+			}
+			if (seconds !== undefined) return formatMinutes(seconds);
+			return formatIfPresent(distanceM, formatKilometres);
 	}
 }
 

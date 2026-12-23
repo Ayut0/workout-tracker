@@ -25,6 +25,7 @@ export const SET_MEASURES = [
 	"reps",
 	"seconds",
 	"distance",
+	"time-distance",
 ] as const satisfies readonly SetMeasure[];
 
 /** The measure of an exercise that has none stored. */
@@ -36,6 +37,7 @@ export const MEASURE_FIELDS: Record<SetMeasure, readonly MeasureField[]> = {
 	reps: ["reps"],
 	seconds: ["seconds"],
 	distance: ["distanceM"],
+	"time-distance": ["seconds", "distanceM"],
 };
 
 /**

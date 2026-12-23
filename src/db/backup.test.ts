@@ -1146,7 +1146,7 @@ describe("parseBackup rejects", () => {
 					settings: [],
 				},
 			}),
-			/Exercise record 1: measure must be "weight-reps" or "reps" or "seconds" or "distance"/,
+			/Exercise record 1: measure must be "weight-reps" or "reps" or "seconds" or "distance" or "time-distance"/,
 		],
 		[
 			"an unknown muscle group",

@@ -115,7 +115,9 @@ export function ExerciseCard({
 					<span>Set</span>
 					{withPrevious && <span>Previous</span>}
 					{fields.map((field) => (
-						<span key={field}>{describeFieldColumn(field, weightUnit)}</span>
+						<span key={field}>
+							{describeFieldColumn(field, weightUnit, measure)}
+						</span>
 					))}
 					<span>Done</span>
 					<span />

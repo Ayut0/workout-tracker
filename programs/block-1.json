@@ -851,7 +851,7 @@
 								},
 								{
 									"name": "Easy Cardio",
-									"measure": "seconds",
+									"measure": "time-distance",
 									"notes": "Easy pace, 20 minutes.",
 									"sets": [
 										{
@@ -1707,7 +1707,7 @@
 								},
 								{
 									"name": "Easy Cardio",
-									"measure": "seconds",
+									"measure": "time-distance",
 									"notes": "Easy pace, 20 minutes.",
 									"sets": [
 										{
@@ -2563,7 +2563,7 @@
 								},
 								{
 									"name": "Easy Cardio",
-									"measure": "seconds",
+									"measure": "time-distance",
 									"notes": "Easy pace, 20 minutes.",
 									"sets": [
 										{
@@ -3282,7 +3282,7 @@
 								},
 								{
 									"name": "Easy Cardio",
-									"measure": "seconds",
+									"measure": "time-distance",
 									"notes": "Easy pace, 20 minutes.",
 									"sets": [
 										{
