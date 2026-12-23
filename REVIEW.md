@@ -1,7 +1,8 @@
 # workout-tracker — review policy
 
 Highest-priority instructions for a **posted** review — the independent CI
-reviewer (`.github/workflows/claude-review.yaml`, triggered by `@claude review`).
+reviewer (`.github/workflows/claude-review.yaml`, triggered when a PR opens and by
+`@claude review`).
 This file governs the posted artifact only. *How* to review lives in the
 `workflow:code-review-guideline` skill plus
 [docs/agents/review-lenses.md](docs/agents/review-lenses.md); where they

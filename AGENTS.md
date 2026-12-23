@@ -106,8 +106,9 @@ pnpm test
 
 CI (`.github/workflows/ci.yaml`) runs the same commands on every PR.
 
-An independent, advisory CI reviewer runs on demand: comment `@claude review`
-on a PR (owner/member/collaborator only). It follows
+An independent, advisory CI reviewer runs when a PR from a branch of this
+repo is opened, reopened or marked ready (drafts wait), and again when you
+comment `@claude review` (owner/member/collaborator only). It follows
 `workflow:code-review-guideline` plus this repo's lenses, under the
 posted-review policy in [REVIEW.md](REVIEW.md), which wins on conflict.
 
