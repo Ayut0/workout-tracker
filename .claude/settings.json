@@ -1,7 +1,10 @@
 {
 	"extraKnownMarketplaces": {
 		"ayut0-agent-workflow": {
-			"source": { "source": "github", "repo": "ayut0-dev/marketplace-for-ai-agent" }
+			"source": {
+				"source": "github",
+				"repo": "ayut0-dev/marketplace-for-ai-agent"
+			}
 		}
 	},
 	"enabledPlugins": {
