@@ -203,6 +203,33 @@ describe("buildPictogramScene", () => {
 		expect(shapes[1]?.kind).toBe("polygon");
 	});
 
+	it("keeps the cable and side roller behind the torso when layers is front", () => {
+		const animation = makeAnimation({
+			layers: "front",
+			props: [
+				{ type: "cable", anchor: [0.1, 0.1] },
+				{ type: "roller", at: "side", side: "l" },
+			],
+		});
+		const shapes = buildPictogramScene(animation, 0, {
+			showProps: true,
+		}).shapes;
+		expect(tokens(shapes)).toEqual([
+			"line",
+			"prop", // cable
+			"prop", // side roller
+			"ink", // torso
+			...Array(5).fill("far"),
+			...Array(5).fill("ink"),
+			"ink", // head
+		]);
+		expect(
+			lines(shapes)
+				.map((s) => s.strokeWidth)
+				.slice(1, 3),
+		).toEqual([7, 64]);
+	});
+
 	it("draws limbs hip-knee, knee-ankle, ankle-toe, shoulder-elbow, elbow-wrist", () => {
 		const shapes = buildPictogramScene(makeAnimation(), 0, {
 			showProps: true,
@@ -373,6 +400,62 @@ describe("buildPictogramScene", () => {
 		});
 		// appears once only (not repeated among the held props)
 		expect(lines(shapes).filter((s) => s.strokeWidth === 64)).toHaveLength(1);
+	});
+
+	it("runs every cable from its own anchor to the wrist nearer that anchor", () => {
+		const animation = makeAnimation({
+			props: [
+				{ type: "cable", anchor: [0.3, 0.1] },
+				{ type: "cable", anchor: [0.4, 0.5] },
+			],
+		});
+		const cables = lines(
+			buildPictogramScene(animation, 0, { showProps: true }).shapes,
+		).filter((s) => s.strokeWidth === 7);
+		expect(cables.map((s) => [s.x1, s.y1, s.x2, s.y2])).toEqual([
+			[300, 100, ...at0("lWrist")],
+			[400, 500, ...at0("rWrist")],
+		]);
+	});
+
+	it("starts the rope at the first cable's wrist when there are two", () => {
+		const animation = makeAnimation({
+			props: [
+				{ type: "cable", anchor: [0.4, 0.5] },
+				{ type: "cable", anchor: [0.3, 0.1] },
+				{ type: "rope" },
+			],
+		});
+		const rope = lines(
+			buildPictogramScene(animation, 0, { showProps: true }).shapes,
+		).find((s) => s.strokeWidth === 16);
+		expect([rope?.x1, rope?.y1]).toEqual(at0("rWrist"));
+	});
+
+	it("places a side roller on the other side out past the opposite edge", () => {
+		const animation = makeAnimation({
+			props: [{ type: "roller", at: "side", side: "r" }],
+		});
+		const roller = lines(
+			buildPictogramScene(animation, 0, { showProps: true }).shapes,
+		).find((s) => s.strokeWidth === 64);
+		// 60% from rShoulder (180, 150) to rHip (420, 450), then 80 left.
+		expect(roller?.x1).toBeCloseTo(244, 9);
+		expect(roller?.y1).toBeCloseTo(330, 9);
+		expect(roller?.x2).toBe(1200);
+	});
+
+	it("draws every side roller", () => {
+		const animation = makeAnimation({
+			props: [
+				{ type: "roller", at: "side", side: "l" },
+				{ type: "roller", at: "side", side: "r" },
+			],
+		});
+		const rollers = lines(
+			buildPictogramScene(animation, 0, { showProps: true }).shapes,
+		).filter((s) => s.strokeWidth === 64);
+		expect(rollers.map((s) => s.x2)).toEqual([-400, 1200]);
 	});
 
 	it("draws rope, bar, dumbbells at the wrists", () => {

@@ -158,3 +158,33 @@ Review: lint, typecheck, build and test pass (1006 passed, 2 skipped). In the
 built app at 390px: importing again over instructions already imported adds
 only the missing links and keeps the lifter's own link; the workout card shows
 the video link.
+
+# #119 Tidy up after the exercise pictogram stack
+
+Class: bugfix plus small refactor. One PR.
+
+**Repeated props: draw every one, do not reject.** `checkAnimation` is shared
+with the backup restore, which refuses the whole file on the first problem. A
+new rejection could make a backup of already stored data impossible to restore.
+Drawing keeps every accepted file valid, with no format or ADR change.
+
+- [x] Owner approves the plan.
+- [x] Test first: two cables each run from their own anchor to the wrist nearer
+  that anchor; two side rollers (`l` and `r`) are both drawn.
+- [x] `src/lib/pictogram.ts`: loop over all cables and all side rollers. The
+  rope still takes its direction from the first cable.
+- [x] Test gaps: a mirrored side roller (the other `x2` branch), and the
+  `layers: "front"` order with a cable and a side roller.
+- [x] One `formatQuantity(count, singular, plural)` in `src/lib/quantity.ts`,
+  with a test, used by all five import components
+  (`InstructionsImport` and `StarterImport` had copies too). Not named `formatCount`:
+  `src/db/instructions.ts` already exports a different one.
+- [x] One `findFileSizeProblem(bytes, maxBytes, noun)` in
+  `src/db/programFormat.ts`, used by both imports;
+  `findAnimationFileSizeProblem` goes. Messages stay the same.
+- [x] Self-review, verify commands, compare the bundled animations' scenes
+  before and after (must be identical).
+
+Review: the two repeated-prop tests failed before the fix and pass after it.
+The 14 bundled animations give identical scenes at 24 phases, with and without
+props. Lint, typecheck, build and test pass (1057 passed, 2 skipped).

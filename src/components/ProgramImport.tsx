@@ -5,11 +5,8 @@ import {
 	useImportedProgramBlocks,
 	useProgramImport,
 } from "../hooks/useProgramImport";
+import { formatQuantity } from "../lib/quantity";
 import { describeMeasure } from "../lib/setMeasure";
-
-function formatCount(count: number, singular: string, plural: string): string {
-	return `${count.toLocaleString()} ${count === 1 ? singular : plural}`;
-}
 
 /** Settings → Import program: pick the JSON, preview, confirm. */
 export function ProgramImport() {
@@ -71,9 +68,10 @@ export function ProgramImport() {
 			{state.step === "done" && (
 				<>
 					<p className="notice" role="status">
-						Added {formatCount(state.templatesCreated, "template", "templates")}{" "}
+						Added{" "}
+						{formatQuantity(state.templatesCreated, "template", "templates")}{" "}
 						and created{" "}
-						{formatCount(state.exercisesCreated, "exercise", "exercises")}.
+						{formatQuantity(state.exercisesCreated, "exercise", "exercises")}.
 					</p>
 					<button type="button" className="secondary" onClick={reset}>
 						Done
@@ -105,7 +103,7 @@ function ImportedBlocks() {
 		block: number,
 		count: number,
 	) {
-		const label = formatCount(count, "template", "templates");
+		const label = formatQuantity(count, "template", "templates");
 		if (
 			!window.confirm(
 				`Delete ${label} of “${name}”, block ${block}? Your logged workouts are kept.`,
@@ -120,7 +118,7 @@ function ImportedBlocks() {
 			{blocks.map((b) => (
 				<li key={`${b.programId}-${b.block}`}>
 					{b.programName}, block {b.block}:{" "}
-					{formatCount(b.templateCount, "template", "templates")}{" "}
+					{formatQuantity(b.templateCount, "template", "templates")}{" "}
 					<button
 						type="button"
 						className="danger"
@@ -154,10 +152,11 @@ function ProgramPreview({ plan, onConfirm, onCancel }: ProgramPreviewProps) {
 			</p>
 			<ul className="checks import-summary">
 				<li>
-					{formatCount(plan.templates.length, "template", "templates")} to add
+					{formatQuantity(plan.templates.length, "template", "templates")} to
+					add
 				</li>
 				<li>
-					{formatCount(plan.matchedExerciseCount, "exercise", "exercises")}{" "}
+					{formatQuantity(plan.matchedExerciseCount, "exercise", "exercises")}{" "}
 					already in your library
 				</li>
 				{plan.measureMismatches.map((mismatch) => (
@@ -172,7 +171,7 @@ function ProgramPreview({ plan, onConfirm, onCancel }: ProgramPreviewProps) {
 			{plan.newExercises.length > 0 && (
 				<details className="import-details">
 					<summary>
-						{formatCount(
+						{formatQuantity(
 							plan.newExercises.length,
 							"new exercise",
 							"new exercises",
@@ -222,7 +221,7 @@ function ProgramPreview({ plan, onConfirm, onCancel }: ProgramPreviewProps) {
 			)}
 			{refused ? null : (
 				<button type="button" className="primary" onClick={onConfirm}>
-					Add {formatCount(plan.templates.length, "template", "templates")}
+					Add {formatQuantity(plan.templates.length, "template", "templates")}
 				</button>
 			)}
 			<button type="button" className="secondary" onClick={onCancel}>

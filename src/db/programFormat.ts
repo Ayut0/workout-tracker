@@ -33,11 +33,18 @@ import { canPlanTargets } from "./workoutLog";
  * a generated file can be fixed in one go.
  */
 
-/** The problem with a file of `bytes` size, if it is over the limit. */
-export function findFileSizeProblem(bytes: number): string | undefined {
-	if (bytes <= PROGRAM_LIMITS.maxFileBytes) return undefined;
-	const megabytes = PROGRAM_LIMITS.maxFileBytes / (1024 * 1024);
-	return `The file is larger than ${megabytes} MB, the most a program file may be.`;
+/**
+ * The problem with a file of `bytes` size, if it is over `maxBytes`. `noun`
+ * names the kind of file with its article, e.g. "a program file".
+ */
+export function findFileSizeProblem(
+	bytes: number,
+	maxBytes: number,
+	noun: string,
+): string | undefined {
+	if (bytes <= maxBytes) return undefined;
+	const megabytes = maxBytes / (1024 * 1024);
+	return `The file is larger than ${megabytes} MB, the most ${noun} may be.`;
 }
 
 export function isObject(value: unknown): value is JsonObject {
@@ -661,7 +668,11 @@ function isProgramFile(
 
 /** Parses and checks a program file's text; lists every problem found. */
 export function parseProgram(fileText: string): ProgramParseResult {
-	const tooLarge = findFileSizeProblem(fileText.length);
+	const tooLarge = findFileSizeProblem(
+		fileText.length,
+		PROGRAM_LIMITS.maxFileBytes,
+		"a program file",
+	);
 	if (tooLarge) return { ok: false, errors: [tooLarge] };
 	let parsed: unknown;
 	try {
