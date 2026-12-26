@@ -1,5 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
+import { PROGRAM_LIMITS } from "../db/constants";
 import { findFileSizeProblem, parseProgram } from "../db/programFormat";
 import {
 	deleteProgramBlock,
@@ -47,7 +48,11 @@ export function useProgramImport() {
 		chooseFile: (file: File) =>
 			run("Reading the program…", async () => {
 				// Before the file is read into memory.
-				const tooLarge = findFileSizeProblem(file.size);
+				const tooLarge = findFileSizeProblem(
+					file.size,
+					PROGRAM_LIMITS.maxFileBytes,
+					"a program file",
+				);
 				if (tooLarge) {
 					setState({ step: "invalid", errors: [tooLarge] });
 					return;

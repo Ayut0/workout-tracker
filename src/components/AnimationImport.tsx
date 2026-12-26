@@ -1,10 +1,7 @@
 import type { ChangeEvent } from "react";
 import type { AnimationImportPlan, AnimationInfo } from "../db/types";
 import { useAnimationImport } from "../hooks/useAnimationImport";
-
-function formatCount(count: number, singular: string, plural: string): string {
-	return `${count.toLocaleString()} ${count === 1 ? singular : plural}`;
-}
+import { formatQuantity } from "../lib/quantity";
 
 const FIELD_LABELS: Record<keyof AnimationInfo, string> = {
 	primaryMuscles: "muscles",
@@ -24,11 +21,11 @@ function listGainedFields(fields: readonly (keyof AnimationInfo)[]): string[] {
 /** The preview's wording for a plan. */
 export function describeAnimationPlan(plan: AnimationImportPlan) {
 	const replaced = plan.matched.filter((m) => m.replacesAnimation).length;
-	const matchedText = `${formatCount(plan.matched.length, "exercise", "exercises")} matched`;
+	const matchedText = `${formatQuantity(plan.matched.length, "exercise", "exercises")} matched`;
 	const summary =
 		replaced === 0
 			? matchedText
-			: `${matchedText} (${formatCount(replaced, "already has an animation", "already have an animation")}, which is replaced)`;
+			: `${matchedText} (${formatQuantity(replaced, "already has an animation", "already have an animation")}, which is replaced)`;
 	return {
 		summary,
 		matched: plan.matched.map((match) => {
@@ -114,14 +111,14 @@ export function AnimationImport() {
 				<>
 					<p className="notice" role="status">
 						Saved{" "}
-						{formatCount(
+						{formatQuantity(
 							state.result.animationsSaved,
 							"animation",
 							"animations",
 						)}
 						.
 						{state.result.unmatched.length > 0 &&
-							` Skipped ${formatCount(state.result.unmatched.length, "name", "names")} not in your library.`}
+							` Skipped ${formatQuantity(state.result.unmatched.length, "name", "names")} not in your library.`}
 					</p>
 					<button type="button" className="secondary" onClick={reset}>
 						Done
@@ -181,7 +178,7 @@ function AnimationPreview({
 				disabled={count === 0}
 				onClick={onConfirm}
 			>
-				Save {formatCount(count, "animation", "animations")}
+				Save {formatQuantity(count, "animation", "animations")}
 			</button>
 			<button type="button" className="secondary" onClick={onCancel}>
 				Cancel

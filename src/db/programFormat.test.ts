@@ -6,7 +6,7 @@ import {
 	PROGRAM_FORMAT_VERSION,
 	PROGRAM_LIMITS,
 } from "./constants";
-import { parseProgram } from "./programFormat";
+import { findFileSizeProblem, parseProgram } from "./programFormat";
 
 /** A valid one-day program; `changes` replace top-level fields. */
 function makeProgram(changes: Record<string, unknown> = {}) {
@@ -533,6 +533,18 @@ describe("parseProgram limits", () => {
 		expect(collectErrors(" ".repeat(L.maxFileBytes + 1))).toEqual([
 			expect.stringMatching(/^The file is larger than 2 MB/),
 		]);
+	});
+});
+
+describe("findFileSizeProblem", () => {
+	it("accepts a file at the limit, and above it names the limit and the file", () => {
+		const limit = 3 * 1024 * 1024;
+		expect(findFileSizeProblem(limit, limit, "an animation file")).toBe(
+			undefined,
+		);
+		expect(findFileSizeProblem(limit + 1, limit, "an animation file")).toBe(
+			"The file is larger than 3 MB, the most an animation file may be.",
+		);
 	});
 });
 

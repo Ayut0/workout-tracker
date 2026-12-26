@@ -1,13 +1,10 @@
 import type { StarterImportPlan } from "../db/types";
 import { useStarterImport } from "../hooks/useStarterImport";
-
-function formatCount(count: number, singular: string, plural: string): string {
-	return `${count.toLocaleString()} ${count === 1 ? singular : plural}`;
-}
+import { formatQuantity } from "../lib/quantity";
 
 /** The preview's wording for a plan. */
 export function describeStarterPlan(plan: StarterImportPlan) {
-	const adds = formatCount(plan.toAdd.length, "exercise", "exercises");
+	const adds = formatQuantity(plan.toAdd.length, "exercise", "exercises");
 	const had = plan.alreadyInLibrary.length.toLocaleString();
 	return {
 		summary: `Adds ${adds}; ${had} already in your library.`,
@@ -45,7 +42,7 @@ export function StarterImport() {
 			{state.step === "done" && (
 				<>
 					<p className="notice" role="status">
-						Added {formatCount(state.result.added, "exercise", "exercises")}.
+						Added {formatQuantity(state.result.added, "exercise", "exercises")}.
 						Next, tap “Import included animations” under Exercise animations to
 						add the pictograms and fill in muscles and instructions.
 					</p>
@@ -94,7 +91,7 @@ function StarterPreview({ plan, onConfirm, onCancel }: StarterPreviewProps) {
 				disabled={count === 0}
 				onClick={onConfirm}
 			>
-				Add {formatCount(count, "exercise", "exercises")}
+				Add {formatQuantity(count, "exercise", "exercises")}
 			</button>
 			<button type="button" className="secondary" onClick={onCancel}>
 				Cancel

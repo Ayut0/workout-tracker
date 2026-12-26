@@ -3,6 +3,7 @@ import type { StrongImportPlan } from "../db/strongImport";
 import type { WeightUnit } from "../db/types";
 import { useSettings } from "../hooks/useSettings";
 import { useStrongImport } from "../hooks/useStrongImport";
+import { formatQuantity } from "../lib/quantity";
 import type { DistanceUnit, UnitKind } from "../lib/strongCsv";
 
 const WEIGHT_UNITS: { unit: WeightUnit; label: string }[] = [
@@ -15,10 +16,6 @@ const DISTANCE_UNITS: { unit: DistanceUnit; label: string }[] = [
 	{ unit: "mi", label: "miles" },
 	{ unit: "m", label: "metres" },
 ];
-
-function formatCount(count: number, singular: string, plural: string): string {
-	return `${count.toLocaleString()} ${count === 1 ? singular : plural}`;
-}
 
 function formatDate(epochMs: number): string {
 	return new Date(epochMs).toLocaleDateString(undefined, {
@@ -79,16 +76,17 @@ export function StrongImport() {
 				<>
 					<p className="notice" role="status">
 						Imported{" "}
-						{formatCount(state.result.workoutsAdded, "workout", "workouts")} (
-						{formatCount(state.result.setsAdded, "set", "sets")}) and created{" "}
-						{formatCount(
+						{formatQuantity(state.result.workoutsAdded, "workout", "workouts")}{" "}
+						({formatQuantity(state.result.setsAdded, "set", "sets")}) and
+						created{" "}
+						{formatQuantity(
 							state.result.exercisesCreated,
 							"exercise",
 							"exercises",
 						)}
 						.
 						{state.result.duplicateCount > 0 &&
-							` Skipped ${formatCount(state.result.duplicateCount, "workout", "workouts")} already here.`}
+							` Skipped ${formatQuantity(state.result.duplicateCount, "workout", "workouts")} already here.`}
 					</p>
 					<button type="button" className="secondary" onClick={reset}>
 						Done
@@ -198,8 +196,9 @@ function ImportPreview({ plan, onConfirm, onCancel }: ImportPreviewProps) {
 		<div className="stack">
 			<ul className="checks import-summary">
 				<li>
-					{formatCount(plan.workouts.length, "workout", "workouts")} to import
-					{hasNew && ` (${formatCount(plan.setCount, "set", "sets")})`}
+					{formatQuantity(plan.workouts.length, "workout", "workouts")} to
+					import
+					{hasNew && ` (${formatQuantity(plan.setCount, "set", "sets")})`}
 				</li>
 				{plan.firstStartedAt !== undefined &&
 					plan.lastStartedAt !== undefined && (
@@ -210,7 +209,7 @@ function ImportPreview({ plan, onConfirm, onCancel }: ImportPreviewProps) {
 					)}
 				{plan.duplicateCount > 0 && (
 					<li>
-						{formatCount(plan.duplicateCount, "workout", "workouts")} already
+						{formatQuantity(plan.duplicateCount, "workout", "workouts")} already
 						here, skipped
 					</li>
 				)}
@@ -218,7 +217,7 @@ function ImportPreview({ plan, onConfirm, onCancel }: ImportPreviewProps) {
 			{plan.newExerciseNames.length > 0 && (
 				<details className="import-details">
 					<summary>
-						{formatCount(
+						{formatQuantity(
 							plan.newExerciseNames.length,
 							"new exercise",
 							"new exercises",
@@ -234,7 +233,7 @@ function ImportPreview({ plan, onConfirm, onCancel }: ImportPreviewProps) {
 			{plan.skipped.length > 0 && (
 				<details className="import-details">
 					<summary>
-						{formatCount(plan.skipped.length, "row", "rows")} skipped
+						{formatQuantity(plan.skipped.length, "row", "rows")} skipped
 					</summary>
 					<ul className="import-list">
 						{plan.skipped.map((row) => (
@@ -247,7 +246,7 @@ function ImportPreview({ plan, onConfirm, onCancel }: ImportPreviewProps) {
 			)}
 			{hasNew ? (
 				<button type="button" className="primary" onClick={onConfirm}>
-					Import {formatCount(plan.workouts.length, "workout", "workouts")}
+					Import {formatQuantity(plan.workouts.length, "workout", "workouts")}
 				</button>
 			) : (
 				<p className="lead">Nothing new to import.</p>

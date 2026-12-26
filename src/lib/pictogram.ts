@@ -226,6 +226,23 @@ function makeLimbs(
 	);
 }
 
+/** A cable from its anchor to the nearer wrist (the left on a tie). */
+function makeCable(
+	[x, y]: [number, number],
+	lw: Point,
+	rw: Point,
+): { line: PictogramLine; lead: Point } {
+	const anchor: Point = [x * VB, y * VB];
+	const getDistance = (wrist: Point) =>
+		Math.hypot(wrist[0] - anchor[0], wrist[1] - anchor[1]);
+	const lead = getDistance(rw) < getDistance(lw) ? rw : lw;
+	return { line: makeLine(anchor, lead, "prop", 7), lead };
+}
+
+function isSideRoller(prop: AnimationProp): boolean {
+	return prop.type === "roller" && prop.at === "side";
+}
+
 function makeSideRoller(
 	prop: AnimationProp,
 	animation: ExerciseAnimation,
@@ -365,30 +382,24 @@ export function buildPictogramScene(
 
 	const lw = g("lWrist");
 	const rw = g("rWrist");
-	const cable = props.find((p) => p.type === "cable");
-	const anchor: Point | undefined = cable?.anchor
-		? [cable.anchor[0] * VB, cable.anchor[1] * VB]
-		: undefined;
-	let lead = lw;
-	let trail = rw;
-	if (
-		anchor &&
-		Math.hypot(rw[0] - anchor[0], rw[1] - anchor[1]) <
-			Math.hypot(lw[0] - anchor[0], lw[1] - anchor[1])
-	) {
-		lead = rw;
-		trail = lw;
-	}
-	if (showProps && anchor) shapes.push(makeLine(anchor, lead, "prop", 7));
+	const cables = props.flatMap((prop) =>
+		prop.type === "cable" && prop.anchor
+			? [makeCable(prop.anchor, lw, rw)]
+			: [],
+	);
+	if (showProps) shapes.push(...cables.map((cable) => cable.line));
+	// A rope runs on from the wrist the first cable pulls.
+	const lead = cables[0]?.lead ?? lw;
+	const trail = lead === rw ? lw : rw;
 
 	const far: Side = animation.farSide === "l" ? "l" : "r";
 	const near: Side = far === "l" ? "r" : "l";
 	const farLimbs = makeLimbs(far, "far", g);
 	if (animation.layers !== "front") shapes.push(...farLimbs);
 
-	const sideRoller = props.find((p) => p.type === "roller" && p.at === "side");
-	if (showProps && sideRoller)
-		shapes.push(makeSideRoller(sideRoller, animation, g));
+	if (showProps)
+		for (const prop of props)
+			if (isSideRoller(prop)) shapes.push(makeSideRoller(prop, animation, g));
 
 	const [ls, rs, rh, lh] = [
 		g("lShoulder"),
@@ -437,7 +448,7 @@ export function buildPictogramScene(
 				shapes.push(makeRect(w[0] - 45, w[1] - 18, 90, 36, 10, "prop"));
 		for (const prop of props) {
 			if (!HELD_TYPES.has(prop.type)) continue;
-			if (prop.type === "roller" && prop.at === "side") continue;
+			if (isSideRoller(prop)) continue;
 			shapes.push(...makeHeldProp(prop, g));
 		}
 	}

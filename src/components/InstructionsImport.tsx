@@ -1,9 +1,6 @@
 import type { InstructionsImportPlan } from "../db/types";
 import { useInstructionsImport } from "../hooks/useInstructionsImport";
-
-function formatCount(count: number, singular: string, plural: string): string {
-	return `${count.toLocaleString()} ${count === 1 ? singular : plural}`;
-}
+import { formatQuantity } from "../lib/quantity";
 
 /** The preview's wording for a plan. */
 export function describeInstructionsPlan(plan: InstructionsImportPlan) {
@@ -12,13 +9,13 @@ export function describeInstructionsPlan(plan: InstructionsImportPlan) {
 	const gainText =
 		gaining.length === 0
 			? "Nothing to add."
-			: `${formatCount(gaining.length, "exercise gains", "exercises gain")} instructions.`;
+			: `${formatQuantity(gaining.length, "exercise gains", "exercises gain")} instructions.`;
 	let keptText = "";
 	if (kept > 0) {
 		keptText =
 			gaining.length === 0
-				? ` ${formatCount(kept, "already has", "already have")} instructions and ${kept === 1 ? "is" : "are"} kept.`
-				: ` ${formatCount(kept, "already has them and is", "already have them and are")} kept.`;
+				? ` ${formatQuantity(kept, "already has", "already have")} instructions and ${kept === 1 ? "is" : "are"} kept.`
+				: ` ${formatQuantity(kept, "already has them and is", "already have them and are")} kept.`;
 	}
 	return {
 		summary: `${gainText}${keptText}`,
@@ -64,7 +61,7 @@ export function InstructionsImport() {
 				<>
 					<p className="notice" role="status">
 						Added instructions to{" "}
-						{formatCount(
+						{formatQuantity(
 							state.result.exercisesUpdated,
 							"exercise",
 							"exercises",
@@ -121,7 +118,7 @@ function InstructionsPreview({
 				disabled={count === 0}
 				onClick={onConfirm}
 			>
-				Add to {formatCount(count, "exercise", "exercises")}
+				Add to {formatQuantity(count, "exercise", "exercises")}
 			</button>
 			<button type="button" className="secondary" onClick={onCancel}>
 				Cancel
