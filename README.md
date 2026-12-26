@@ -52,11 +52,11 @@ API: `POST /timers` with `{ endpoint, fireAt }` schedules (replacing any pending
 ```sh
 pnpm install
 pnpm dev          # app on http://localhost:5173
-pnpm test
+pnpm test         # app and worker
 pnpm lint
-pnpm typecheck
+pnpm typecheck    # app and worker
 
-pnpm --filter worker test
+pnpm --filter worker test    # worker only
 pnpm --filter worker typecheck
 pnpm --filter worker vapid   # generate a VAPID key pair
 ```
